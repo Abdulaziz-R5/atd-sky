@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ردّ المستقبل · ATD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#1E2638;--sub:#5E6577;--mute:#9AA0AE;--paper:#F7F5F0;--card:#FFFFFF;--line:#E4DFD3;
+  --atd:#C8643F;--atdsoft:#FBEEE7;--atdline:#F0D3C5;--me:#E6EFEA;--meink:#2C5A4C;
+  --navy:#1A2133;--navy2:#252E45;--navyline:#2F3A57;--gold:#E2B552;--hi:#EEF0F5;--hisub:#9EA6B8}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--atd);outline-offset:2px}
+
+/* ===== participant ===== */
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:3;background:rgba(247,245,240,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:16px}.top span{font-size:13px;color:var(--mute)}
+.join{padding:32px 20px;display:flex;flex-direction:column;gap:16px}
+.join h1{font-size:34px;margin:0}
+.join p{margin:0;color:var(--sub);line-height:1.8}
+.join label{font-weight:700;font-size:14px}
+.join input{width:100%;font-size:18px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.seg{display:flex;gap:10px}
+.seg button{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:16px;color:var(--ink)}
+.seg button.on{border-color:var(--meink);background:var(--me);color:var(--meink);font-weight:700}
+.primary{background:var(--ink);color:#fff;border:none;border-radius:12px;padding:13px;font-size:17px;font-weight:700}
+.primary:disabled{opacity:.4}
+.err{color:#B3261E;font-size:14px;min-height:1.2em}
+.chat{flex:1;padding:14px max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:8px}
+.who{font-size:12px;color:var(--atd);font-weight:700;display:flex;gap:6px;align-items:center;margin-top:6px}
+.who::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--atd)}
+.msg{max-width:88%;padding:9px 13px;border-radius:16px;font-size:15.5px;line-height:1.75;white-space:pre-line;animation:pop .25s ease}
+.msg.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-top-right-radius:5px}
+.msg.f,.msg.t{align-self:flex-start;background:var(--atdsoft);border:1px solid var(--atdline);border-top-right-radius:5px}
+.msg.t{max-width:96%}
+.msg.m{align-self:flex-end;background:var(--me);color:var(--meink);border-top-left-radius:5px}
+.typing{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--atd);opacity:.35;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{40%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.dock{position:sticky;bottom:0;background:rgba(247,245,240,.97);border-top:1px solid var(--line);
+  padding:10px max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:15px;color:var(--ink)}
+.chip:active{background:var(--me)}
+.chip.on{border-color:var(--meink);background:var(--me);color:var(--meink);font-weight:700}
+.compose{display:flex;gap:8px;align-items:flex-end}
+.compose textarea{flex:1;min-width:0;resize:none;border:1.5px solid var(--line);border-radius:18px;padding:10px 14px;font-size:16px;line-height:1.5;max-height:120px;background:#fff;color:var(--ink)}
+.send{background:var(--atd);color:#fff;border:none;border-radius:99px;padding:10px 16px;font-size:15px;font-weight:700}
+.send:disabled{opacity:.4}
+.foot{font-size:11px;color:var(--mute);text-align:center}
+.wait{font-size:14px;color:var(--sub);text-align:center;padding:4px}
+.modal{position:fixed;inset:0;background:rgba(20,24,36,.7);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.modal img{max-width:100%;max-height:72vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.modal p{color:#fff;margin:0;font-size:14px;text-align:center}
+.modal .row{display:flex;gap:10px}
+.modal a,.modal button{background:#fff;color:var(--ink);border:none;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;text-decoration:none}
+
+/* ===== host ===== */
+body.host{background:var(--navy);color:var(--hi);overflow:hidden}
+.h-login{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.h-login h1{margin:0;font-size:30px}
+.h-login input{font-size:22px;padding:10px 14px;border-radius:10px;border:1px solid var(--navyline);background:var(--navy2);color:#fff;text-align:center;width:200px;letter-spacing:.3em}
+.h-login button{background:var(--gold);color:#1E1708;border:none;border-radius:10px;padding:10px 26px;font-size:17px;font-weight:700}
+.h{height:100%;display:flex;flex-direction:column;padding:18px 28px 14px;gap:14px}
+.h-top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid #3A4460;border-radius:99px;padding:4px 12px;font-size:14px;color:#B8BFCE;background:transparent}
+.pill.on{background:var(--gold);border-color:var(--gold);color:#1E1708;font-weight:700}
+.h-meta{display:flex;gap:16px;align-items:center;font-size:15px;color:var(--hisub);white-space:nowrap}
+.tm{font-size:22px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.tm.over{color:#F08A7E}
+.h-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.h-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--hisub)}
+.h-foot .ctl{display:flex;gap:8px}
+.hb{background:var(--navy2);color:var(--hi);border:1px solid var(--navyline);border-radius:9px;padding:7px 14px;font-size:14px}
+.hb.go{background:var(--gold);color:#1E1708;border-color:var(--gold);font-weight:700}
+.hb:disabled{opacity:.35}
+.sq{font-size:clamp(24px,2.6vw,38px);font-weight:700;line-height:1.4;margin:0}
+.sq small{font-size:.5em;color:var(--hisub);font-weight:400;margin-right:10px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
+.tile{background:var(--navy2);border:1px solid var(--navyline);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-height:74px;text-align:right;color:var(--hi)}
+.tile .n{font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:6px}
+.tile .n i{font-style:normal;font-weight:400;color:#8C95AA;font-size:12px;white-space:nowrap}
+.tile .m{font-size:13.5px;color:#C8CEDB;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile .m.a{color:#F2B9A2}
+.tile.empty{opacity:.35}
+.tile.hl{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+button.tile{cursor:pointer;font-family:inherit}
+.dots{display:inline-flex;gap:4px}
+.dots b{width:6px;height:6px;border-radius:50%;background:#F2B9A2;animation:blink 1.2s infinite;opacity:.35}
+.dots b:nth-child(2){animation-delay:.2s}.dots b:nth-child(3){animation-delay:.4s}
+.tiles.compact .tile{min-height:58px;padding:7px 10px}
+.tiles.compact .tile .m{-webkit-line-clamp:1}
+.joinrow{display:flex;gap:28px;align-items:center}
+.qr{background:#fff;padding:10px;border-radius:10px;line-height:0}
+.joinrow .url{font-size:clamp(20px,2.2vw,32px);font-weight:700;direction:ltr;text-align:right;word-break:break-all}
+.joinrow p{margin:0;color:var(--hisub);font-size:17px;line-height:1.7}
+.tally{display:flex;flex-direction:column;gap:10px}
+.tr{display:grid;grid-template-columns:minmax(150px,240px) 1fr 48px;gap:14px;align-items:center;font-size:clamp(15px,1.5vw,20px)}
+.tr .b{height:18px;border-radius:9px;background:var(--navyline);overflow:hidden}
+.tr .b i{display:block;height:100%;background:#C9D0DE;border-radius:9px;transition:width .6s ease}
+.tr.hot .b i{background:var(--atd)}
+.tr .v{font-weight:700;color:var(--gold);text-align:center;font-variant-numeric:tabular-nums}
+.sub2{font-size:16px;color:var(--hisub);margin:0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.step{background:var(--hi);color:var(--ink);border-radius:12px;padding:22px 16px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.step .k{font-size:34px;font-weight:700;color:var(--atd);line-height:1}
+.step b{font-size:clamp(17px,1.7vw,24px)}
+.step span{color:var(--sub);font-size:clamp(13px,1.2vw,16px)}
+.goal{font-size:clamp(22px,2.3vw,34px);font-weight:700;line-height:1.55;margin:0}
+.quote{font-size:clamp(16px,1.6vw,22px);color:#C3C8D4;margin:0}
+.big{background:var(--card);color:var(--ink);border-radius:14px;padding:22px 28px;border:2px solid var(--gold);display:flex;flex-direction:column;gap:10px}
+.big .w{color:var(--atd);font-weight:700;font-size:16px}
+.big .l{font-size:clamp(17px,1.7vw,23px);line-height:1.8;margin:0}
+.big .f{font-size:clamp(16px,1.5vw,21px);line-height:1.85;color:var(--sub);margin:0}
+.votes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vote{background:var(--navy2);border:1px solid var(--navyline);border-radius:12px;padding:14px;text-align:center}
+.vote b{display:block;font-size:44px;color:var(--gold);line-height:1.1;font-variant-numeric:tabular-nums}
+.vote span{font-size:17px}
+.mods{display:flex;flex-direction:column;gap:7px}
+.mods div{background:var(--navy2);border-right:3px solid var(--gold);padding:8px 12px;border-radius:5px;font-size:16px;line-height:1.55}
+.letter{font-size:clamp(19px,2vw,28px);line-height:1.95;margin:0;max-width:60em}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--gold);vertical-align:middle;animation:blink 1s infinite}
+.thanks{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+.thanks h2{font-size:clamp(34px,4.4vw,64px);margin:0;line-height:1.45}
+.thanks p{margin:0;font-size:clamp(17px,1.8vw,24px);color:#C3C8D4}
+.thanks .sig{color:var(--gold);font-weight:700}
+.empty-note{color:var(--hisub);font-size:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(()=>{
+"use strict";
+const CFG={url:"https://batmenueuppukifjdjoz.supabase.co",key:"sb_publishable_wGKA4L-pU1IkfV6AIv2T6Q_y0569DMq"};
+const HOST=new URLSearchParams(location.search).has('host');
+const root=document.getElementById('root');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+async function rpc(fn,body){
+  const r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>null); if(!r.ok) throw new Error((j&&j.message)||('HTTP '+r.status)); return j;
+}
+
+/* ---------- shared labels ---------- */
+const Q1=[['sum','ملخص مني'],['qa','أسئلة وأجوبة'],['survey','استبانة تقييم'],['time','ينتهي الوقت'],['commit','التزام مكتوب']];
+const Q1H={sum:'ملخص من المدرب',qa:'أسئلة وأجوبة',survey:'استبانة تقييم',time:'ينتهي الوقت قبل الختام',commit:'التزام مكتوب بالتطبيق'};
+const Q2=[['most','معظمه'],['little','القليل'],['dk','لا أعرف']];
+const TOOLS=[['q','سؤال تطبيقي'],['card','بطاقة التزام'],['round','جملة من كل متدرب'],['letter','رسالة المستقبل'],['other','شيء آخر']];
+const MINS=[['2','دقيقتان'],['5','خمس'],['10','عشر']];
+const MINL={'2':'دقيقتان','5':'خمس دقائق','10':'عشر دقائق'};
+const OBS=[['time','ضيق الوقت'],['weak','تفاعل ضعيف'],['survey','الجهة تطلب استبانة'],['forget','النسيان'],['other','شيء آخر']];
+const VERD=[['yes','نعم كما هو'],['mod','نعم بعد تعديل'],['no','لا يناسب']];
+const lab=(arr,k)=>(arr.find(x=>x[0]===k)||[,''])[1];
+
+HOST?host():participant();
+
+/* =====================================================================
+   PARTICIPANT
+   ===================================================================== */
+function participant(){
+  const KEY='radd-future-v1';
+  let P=ls.get(KEY)||{};
+  if(!P.pid){P={pid:'p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36)}}
+  let stage=0, session=null, queue=[], timer=null, typingNow=false;
+  const save=()=>ls.set(KEY,P);
+  const g=(m,f)=>P.g==='f'?f:m;
+  const name=()=>P.name||'';
+
+  /* ---- content bank (prepared in advance) ---- */
+  const T={
+    welcome:()=>[`أهلًا ${name()}. ستة أيام من التدريب وصلت لآخرها، والدقائق العشر القادمة عن أهم لحظة في أي برنامج: الختام.`,
+      `سأسألك أسئلة قصيرة، وأرد عليك بعد كل إجابة. ${g('انتظر','انتظري')} إشارة الميسّر.`],
+    q1:()=>`كيف ${g('تختم','تختمين')} جلساتك عادة؟`,
+    r1:{sum:()=>`الملخص يريحك ويريحهم، لكن من يتكلم في آخر دقيقة؟ ${g('أنت','أنتِ')}، لا هم.`,
+        qa:()=>'الأسئلة والأجوبة تفتح الباب، لكن غالبًا لا يتكلم فيها إلا الأجرأ.',
+        survey:()=>`الاستبانة تقيس رضاهم ${g('عنك','عنكِ')}، لا ما سيفعلونه غدًا.`,
+        time:()=>'أصدق إجابة، وأغلبنا مر بها: المحتوى يأكل دقائق الختام.',
+        commit:()=>`${g('أنت','أنتِ')} من القلة. الالتزام المكتوب أقرب طريق إلى التطبيق.`},
+    q2:()=>'سؤال صريح: بعد أسبوع من جلستك، ماذا يبقى مع المتدرب؟',
+    r2:{most:()=>'جميل إن كان كذلك. والختام الجيد هو ما يحمي هذا «المعظم» من النسيان.',
+        little:()=>'وهذا ما يلاحظه أغلب المدربين. والختام من أقوى مفاتيح تغييره.',
+        dk:()=>'إجابة صادقة. أغلبنا لا يعرف، لأن الجلسة تنتهي قبل أن نسأل.'},
+    look:()=>`الآن ${g('تابع','تابعي')} الميسّر على الشاشة.`,
+    present:()=>'خطوات النشاط كما يقترحها مايكل ويلكينسون:\n١. اختيار أداة واحدة تُطبَّق فعلًا\n٢. كتابة الالتزام بكلماتك\n٣. مشاركته مع غيرك\n٤. العودة إليه بعد مدة',
+    tool:()=>`أول جلسة ${g('تقدمها','تقدمينها')} بعد هذا البرنامج، بماذا ${g('ستختمها','ستختمينها')}؟`,
+    toolAsk:()=>`${g('اكتبها','اكتبيها')} بكلماتك في سطر واحد.`,
+    toolR:{q:()=>'اختيار ذكي: سؤال واحد يحوّل المتدرب من مستمع إلى مخطِّط.',
+        card:()=>'البطاقة تجعل الالتزام مكتوبًا بيد صاحبه، وهذا نصف الطريق.',
+        round:()=>'جملة من كل متدرب تُسمع كل صوت في القاعة، حتى الصامت.',
+        letter:()=>`${g('اخترت','اخترتِ')} النشاط نفسه الذي جربناه اليوم، وهذا أصدق حكم عليه.`,
+        other:t=>`«${t}»: فكرة تستحق. المهم أن يكتب المتدرب أو يقول شيئًا يخصه هو، لا أن يسمع فقط.`},
+    min:()=>`كم دقيقة ${g('ستعطي','ستعطين')} الختام من وقت الجلسة؟`,
+    minR:{'2':()=>'دقيقتان تكفيان إذا كان السؤال واضحًا والورقة جاهزة.',
+        '5':()=>'خمس دقائق كافية ليكتب كل متدرب جوابه بنفسه.',
+        '10':()=>`عشر دقائق مساحة كريمة، ${g('احمها','احميها')} من زحف المحتوى.`},
+    tip:{q:()=>`${g('جرّب','جرّبي')}: «ما أول شيء ستفعله غدًا، ومتى؟» كلمة «متى» تجعل الجواب خطة.`,
+        card:()=>`${g('اطلب','اطلبي')} منهم كتابة «متى» لا «ماذا» فقط.`,
+        round:()=>`${g('ابدأ','ابدئي')} بنفسك بجملة قصيرة، فيعرفون الطول المطلوب.`,
+        letter:()=>`${g('اجعل','اجعلي')} الرسالة ثلاثة أسطر: ماذا، ومتى، وما العقبة.`,
+        other:()=>`${g('اجعل','اجعلي')} آخر ما يفعله المتدرب كتابة شيء يخصه هو.`},
+    obs:()=>'والآن: ما أكثر شيء قد يمنعك من ذلك؟',
+    obsAsk:()=>`${g('اكتبه','اكتبيه')} في سطر واحد.`,
+    obsR:{time:()=>'أكثر عقبة يذكرها المدربون. والحل ليس وقتًا أكثر، بل أن يكون الختام في الجدول من البداية.',
+        weak:()=>`المتدرب الصامت يكتب غالبًا أكثر مما يتكلم. ${g('اجعل','اجعلي')} الختام كتابة فردية أولًا.`,
+        survey:()=>`لا تعارض بين الاثنين: ${g('ضع','ضعي')} الاستبانة قبل الختام بدقيقتين، لا بعده.`,
+        forget:()=>'أصدق إجابة: أكثر الالتزامات تموت بالنسيان لا بالرفض. وستحفظ صورة رسالتك في آخر المحادثة.',
+        other:t=>`«${t}»: عقبة حقيقية، وتسميتها أول خطوة لتجاوزها.`},
+    letter:()=>`${g('اكتب','اكتبي')} الآن رسالة قصيرة لنفسك، ${g('تقرؤها','تقرئينها')} قبل أول جلسة.`,
+    f1:()=>`وصلتني رسالتك، ${g('وكنت محقًّا','وكنتِ محقة')}.`,
+    f2:{time:m=>`في أول جلسة تأخر المحتوى فعلًا، لكنك وضعت «الختام: ${m}» في الجدول من البداية، فلم ${g('تحذفه','تحذفيه')}.`,
+        weak:()=>`في أول جلسة كان الحضور هادئًا، ${g('فبدأت','فبدأتِ')} الختام بالكتابة الفردية، وكتب حتى أكثرهم صمتًا.`,
+        survey:m=>`طلبت الجهة الاستبانة كالعادة، ${g('فوضعتها','فوضعتِها')} قبل الختام، وبقيت ${m} الأخيرة للتطبيق.`,
+        forget:()=>`${g('كدت تنسى','كدتِ تنسين')}، لكن صورة هذه الرسالة كانت في جوالك، ${g('فقرأتها','فقرأتِها')} ليلة الجلسة.`,
+        other:()=>`واجهتك العقبة التي ${g('سمّيتها','سمّيتِها')} اليوم، لكن تسميتها مبكرًا جعلتك ${g('مستعدًّا','مستعدة')} لها.`},
+    f3:{q:()=>`${g('سألتهم','سألتِهم')}: ما أول شيء ستفعله غدًا، ومتى؟ وكتب كل واحد خطته بيده. هذا ما بقي.`,
+        card:()=>`${g('وزّعت','وزّعتِ')} البطاقات، وكتب كل متدرب خطوته وموعدها، وبعضهم صوّرها قبل أن يغادر.`,
+        round:()=>`دارت الجملة على الجميع، ${g('وسمعت','وسمعتِ')} في دقائق ما لم ${g('تسمعه','تسمعيه')} طوال الجلسة.`,
+        letter:()=>`كتبوا رسائلهم لأنفسهم كما ${g('كتبتها','كتبتِها')} اليوم، ${g('وفهمت','وفهمتِ')} لماذا تبقى الكلمة المكتوبة.`,
+        other:()=>`${g('جرّبت','جرّبتِ')} الختام الذي ${g('اخترته','اخترتِه')}، فكانت آخر دقائق الجلسة لهم.`},
+    verdict:()=>`سؤال أخير: هل يناسب نشاط رسالة المستقبل برامجك؟`,
+    vAsk:{yes:()=>`ما الذي ${g('أعجبك','أعجبكِ')} فيه؟ سطر واحد يكفي.`,mod:()=>'أي تعديل؟ سطر واحد يكفي.',no:()=>'ما السبب؟ سطر واحد يكفي، ورأيك مهم.'},
+    vR:{yes:()=>`شكرًا ${name()}. هذا بالضبط ما يجعل النشاط يستحق التجربة.`,
+        mod:()=>`تعديل في محله. أفضل نشاط هو الذي ${g('تعدّله','تعدّلينه')} ليناسب جمهورك.`,
+        no:()=>'رأي مهني محترم. معرفة ما لا يناسب برامجك جزء من التصميم الجيد.'},
+    thanks:()=>`شكرًا من القلب يا ${name()}.\nستة أيام من حضورك ومشاركتك، وكل مداخلة منها أضافت للبرنامج شيئًا جميلًا.\nأسأل الله أن يكون ختام جلساتك القادمة بداية أثر يبقى مع كل متدرب.\n\nمع خالص الود والتقدير\nعبدالعزيز الشهراني`
+  };
+  const futWho=()=>`${name()}، بعد ثلاثة أشهر`;
+  const STEP=10000; // seconds between successive replies
+
+  /* ---- flow ---- */
+  const FLOWS=['review','present','dialogue','judge'], UNLOCK={review:1,present:2,dialogue:3,judge:5};
+  function startFlow(f){
+    P.flowOn=f; save();
+    if(f==='review') bot([{t:T.q1()}],{key:'q1',chips:Q1});
+    if(f==='present') bot([{t:T.present()}],null,'end');
+    if(f==='dialogue') bot([{t:T.tool()}],{key:'tool',chips:TOOLS});
+    if(f==='judge') bot([{t:T.verdict()}],{key:'verdict',chips:VERD});
+  }
+  function endFlow(){P.flowDone=(P.flowDone||0)+1;P.flowOn=null;save();advance()}
+  function advance(){
+    if(!P.name||P.flowOn||queue.length||(P.input&&!P.input.actions)) return;
+    const next=FLOWS[P.flowDone||0]; if(next&&stage>=UNLOCK[next]) startFlow(next);
+  }
+  function answer(key,val,label){
+    P.input=null; P.ans=P.ans||{}; P.ans[key]=val;
+    push('m',label||val); const A=P.ans; const patch={[key]:val};
+    if(key==='q1') bot([{t:T.r1[val]()},{t:T.q2(),d:STEP}],{key:'q2',chips:Q2});
+    if(key==='q2') bot([{t:T.r2[val]()},{t:T.look(),d:STEP*0.8}],null,'end');
+    if(key==='tool'){ if(val==='other') bot([{t:T.toolAsk()}],{key:'toolText',text:'أداة الختام…'});
+                      else bot([{t:T.toolR[val]()},{t:T.min(),d:STEP}],{key:'min',chips:MINS}); }
+    if(key==='toolText') bot([{t:T.toolR.other(val)},{t:T.min(),d:STEP}],{key:'min',chips:MINS});
+    if(key==='min') bot([{t:T.minR[val]()},{t:T.tip[A.tool](),d:STEP},{t:T.obs(),d:STEP}],{key:'obs',chips:OBS});
+    if(key==='obs'){ if(val==='other') bot([{t:T.obsAsk()}],{key:'obsText',text:'العقبة…'});
+                     else bot([{t:T.obsR[val]()},{t:T.letter(),d:STEP}],{key:'letter',text:'رسالتي لنفسي…',long:true}); }
+    if(key==='obsText') bot([{t:T.obsR.other(val)},{t:T.letter(),d:STEP}],{key:'letter',text:'رسالتي لنفسي…',long:true});
+    if(key==='letter'){
+      const m=MINL[A.min]||'الدقائق';
+      const fut=[T.f1(),T.f2[A.obs](m),T.f3[A.tool]()];
+      patch.fut=fut.join(' ');
+      bot([{t:fut[0],w:'f'},{t:fut[1],w:'f',d:STEP},{t:fut[2],w:'f',d:STEP}],{key:'after',actions:true},'end');
+    }
+    if(key==='after'){ /* allow / continue */ }
+    if(key==='verdict') bot([{t:T.vAsk[val]()}],{key:'mod',text:'سطر واحد…'});
+    if(key==='mod') bot([{t:T.vR[A.verdict]()},{t:T.thanks(),w:'t',d:6000}],{key:'end',save:true},'done');
+    sync(patch); save(); render();
+  }
+
+  /* ---- message queue ---- */
+  function push(w,t){P.log=P.log||[];P.log.push({w,t});save()}
+  function runAfter(tag){ if(tag==='end') endFlow(); else if(tag==='done'){P.done=true;P.flowDone=(P.flowDone||0)+1;P.flowOn=null;save()} else if(tag==='adv') advance(); }
+  function bot(items,input,after){
+    let acc=0;
+    items.forEach((it,k)=>{acc+= (k===0? 900 : (it.d||STEP)); queue.push({...it,at:Date.now()+acc})});
+    queue.push({input,after:after||null,at:Date.now()+acc+300});
+    P.queue=queue.map(q=>({t:q.t,w:q.w,input:q.input,at:q.at,after:q.after})); save();
+    pump(); sync({typing:true}); render();
+  }
+  function pump(){
+    clearTimeout(timer); if(!queue.length){typingNow=false;return}
+    const q=queue[0], wait=Math.max(0,q.at-Date.now());
+    typingNow=!!q.t || queue.length>1;
+    timer=setTimeout(()=>{
+      queue.shift();
+      if(q.t){push(q.w||'a',q.t);sync({last:q.t.slice(0,140),lw:q.w||'a',typing:queue.some(x=>x.t)})}
+      else{P.input=q.input||null; runAfter(q.after); sync({typing:false})}
+      P.queue=queue.map(x=>({t:x.t,w:x.w,input:x.input,at:x.at,after:x.after})); save();
+      render(); pump(); if(!queue.length) advance();
+    },wait);
+  }
+  function restoreQueue(){
+    // after a reload, deliver anything that was pending at once, keeping order
+    const pend=P.queue||[]; P.queue=[];
+    pend.forEach(q=>{ if(q.t) push(q.w||'a',q.t); else{P.input=q.input||null; if(q.after==='end'){P.flowDone=(P.flowDone||0)+1;P.flowOn=null} else if(q.after==='done'){P.done=true;P.flowDone=(P.flowDone||0)+1;P.flowOn=null} } });
+    save();
+  }
+
+  /* ---- server ---- */
+  let syncChain=Promise.resolve();
+  function sync(patch){ if(!P.joined) return; syncChain=syncChain.then(()=>rpc('rf_put',{p_pid:P.pid,p_patch:patch})).catch(()=>{}); }
+  async function poll(){
+    try{
+      const d=await rpc('rf_get');
+      const s=d.state||{};
+      if(session&&s.session!==session){ /* facilitator started a new session */ }
+      if(P.session&&s.session!==P.session){ P={pid:'p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36)}; queue=[];clearTimeout(timer);save();session=s.session;render(); }
+      session=s.session; const old=stage; stage=s.stage||0;
+      if(P.joined&&!d.people.some(p=>p.pid===P.pid)){P.joined=false;P.name=null;save();render()}
+      if(stage!==old){render();advance()}
+    }catch(e){}
+    setTimeout(poll,2000);
+  }
+
+  /* ---- render ---- */
+  let draft='';
+  function render(){
+    if(!P.name){renderJoin();return}
+    const log=(P.log||[]).map((m,k,arr)=>{
+      const prev=arr[k-1]; const head=(m.w!=='m')&&(!prev||prev.w==='m'||prev.w!==m.w);
+      const who=m.w==='f'?futWho():'ATD';
+      return (head?`<span class="who">${esc(who)}</span>`:'')+`<div class="msg ${m.w}">${esc(m.t)}</div>`;
+    }).join('');
+    const typing=queue.some(q=>q.t)?'<div class="typing" aria-label="يكتب"><i></i><i></i><i></i></div>':'';
+    root.innerHTML=`<div class="app">
+      <div class="top"><b>ردّ المستقبل</b><span>${esc(P.name)}</span></div>
+      <div class="chat" id="chat" aria-live="polite">${log}${typing}</div>
+      <div class="dock" id="dock">${dockHTML()}<div class="foot">ردود مُعدّة مسبقًا، وتُختار حسب إجابتك</div></div></div>`;
+    bindDock();
+    requestAnimationFrame(()=>{window.scrollTo(0,document.body.scrollHeight)});
+  }
+  function dockHTML(){
+    const I=P.input;
+    if(queue.length) return '';
+    if(!I){
+      const next=FLOWS[P.flowDone||0];
+      if(P.done) return `<div class="chips"><button class="chip on" data-save>احفظ رسالتي صورة</button></div>`;
+      if(next) return `<div class="wait">${g('انتظر','انتظري')} إشارة الميسّر للمحطة التالية</div>`;
+      return '';
+    }
+    if(I.chips) return `<div class="chips">${I.chips.map(([k,l])=>`<button class="chip" data-k="${k}" data-l="${esc(l)}">${esc(l)}</button>`).join('')}</div>`;
+    if(I.text) return `<div class="compose"><textarea id="tx" rows="${I.long?3:1}" maxlength="${I.long?400:160}" placeholder="${esc(I.text)}" aria-label="${esc(I.text)}">${esc(draft)}</textarea><button class="send" id="sendBtn" ${draft.trim()?'':'disabled'}>إرسال</button></div>`;
+    if(I.actions) return `<div class="chips"><button class="chip ${P.allow?'on':''}" data-allow>${P.allow?'✓ سمحتَ بعرض ردّك':'أسمح بعرض ردّي على الشاشة'}</button><button class="chip" data-save>احفظ رسالتي صورة</button></div>`
+      .replace('سمحتَ',g('سمحت','سمحتِ'));
+    if(I.save) return `<div class="chips"><button class="chip on" data-save>احفظ رسالتي صورة</button></div>`;
+    return '';
+  }
+  function bindDock(){
+    const d=document.getElementById('dock'); if(!d) return;
+    d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>answer(P.input.key,b.dataset.k,b.dataset.l));
+    const tx=d.querySelector('#tx'), sb=d.querySelector('#sendBtn');
+    if(tx){
+      tx.oninput=()=>{draft=tx.value;sb.disabled=!tx.value.trim();tx.style.height='auto';tx.style.height=Math.min(120,tx.scrollHeight)+'px'};
+      sb.onclick=()=>{const v=tx.value.trim();if(!v)return;draft='';answer(P.input.key,v,v)};
+      tx.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!P.input.long){e.preventDefault();sb.click()}};
+    }
+    const al=d.querySelector('[data-allow]'); if(al) al.onclick=()=>{P.allow=!P.allow;save();sync({allow:P.allow?'true':'false',letter:P.allow?(P.ans.letter||''):''});render()};
+    d.querySelectorAll('[data-save]').forEach(b=>b.onclick=saveImage);
+  }
+  function renderJoin(){
+    root.innerHTML=`<div class="app"><div class="top"><b>ردّ المستقبل</b><span>ممارسة المهارات ATD</span></div>
+      <form class="join" id="jf">
+        <h1>ردّ المستقبل</h1>
+        <p>عشر دقائق عن الختام. ستجيب عن أسئلة قصيرة، ويصلك ردّ على كل إجابة.</p>
+        <label for="nm">اسمك</label><input id="nm" autocomplete="given-name" maxlength="40" placeholder="الاسم الأول" value="${esc(P.pendingName||'')}">
+        <div class="seg" role="group" aria-label="صيغة المخاطبة"><button type="button" data-g="m" class="${P.g==='m'?'on':''}">أستاذ</button><button type="button" data-g="f" class="${P.g==='f'?'on':''}">أستاذة</button></div>
+        <button class="primary" id="go" type="submit">ابدأ</button>
+        <div class="err" id="er"></div>
+      </form></div>`;
+    const f=document.getElementById('jf'),nm=document.getElementById('nm'),er=document.getElementById('er');
+    f.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{P.g=b.dataset.g;P.pendingName=nm.value;save();renderJoin()});
+    f.onsubmit=async e=>{e.preventDefault();const n=nm.value.trim();
+      if(!n){er.textContent='اكتب اسمك أولًا';return} if(!P.g){er.textContent='اختر: أستاذ أو أستاذة';return}
+      document.getElementById('go').disabled=true;
+      try{await rpc('rf_join',{p_pid:P.pid,p_name:n,p_g:P.g});
+        P.name=n;P.joined=true;P.session=session;P.log=[];P.flowDone=0;save();
+        bot(T.welcome().map((t,k)=>({t,d:k?3500:0})),null,'adv');
+      }catch(err){er.textContent='تعذّر الانضمام، حاول مرة أخرى';document.getElementById('go').disabled=false}
+    };
+  }
+
+  /* ---- save card as image ---- */
+  function saveImage(){
+    const A=P.ans||{}; const W=1080, pad=80, cv=document.createElement('canvas'), cx=cv.getContext('2d');
+    const font=(w,s)=>`${w} ${s}px 'IBM Plex Sans Arabic', Tahoma, sans-serif`;
+    const blocks=[
+      {t:'ردّ المستقبل · ممارسة المهارات ATD',f:font(500,30),c:'#9AA0AE',gap:20},
+      {t:P.name,f:font(700,56),c:'#1E2638',gap:40},
+      {t:'رسالتي لنفسي',f:font(700,30),c:'#C8643F',gap:10},
+      {t:A.letter||'',f:font(400,38),c:'#1E2638',gap:44,lh:64},
+      {t:'ردّ المستقبل',f:font(700,30),c:'#C8643F',gap:10},
+      {t:(P.log||[]).filter(m=>m.w==='f').map(m=>m.t).join(' '),f:font(400,34),c:'#5E6577',gap:44,lh:58},
+    ];
+    const th=(P.log||[]).find(m=>m.w==='t'); if(th) blocks.push({t:th.t,f:font(400,32),c:'#1E2638',gap:0,lh:54,box:true});
+    const wrap=(text,f,maxW)=>{cx.font=f;const out=[];text.split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const tl=line?line+' '+w:w;if(cx.measureText(tl).width>maxW&&line){out.push(line);line=w}else line=tl});out.push(line)});return out};
+    let H=pad; const lay=blocks.map(b=>{const lines=wrap(b.t,b.f,W-pad*2-(b.box?60:0));const lh=b.lh||Math.round(parseInt(b.f.split(' ')[1])*1.5);const h=lines.length*lh+(b.box?60:0);const y=H;H+=h+b.gap;return{...b,lines,lh,y,h}});
+    H+=pad; cv.width=W; cv.height=H;
+    cx.fillStyle='#F7F5F0';cx.fillRect(0,0,W,H); cx.direction='rtl'; cx.textAlign='right'; cx.textBaseline='top';
+    lay.forEach(b=>{ let x=W-pad, y=b.y;
+      if(b.box){cx.fillStyle='#FBEEE7';cx.strokeStyle='#F0D3C5';cx.lineWidth=3;roundRect(cx,pad,y,W-pad*2,b.h,28);cx.fill();cx.stroke();x-=30;y+=30}
+      cx.font=b.f;cx.fillStyle=b.c;b.lines.forEach((l,k)=>cx.fillText(l,x,y+k*b.lh)) });
+    const url=cv.toDataURL('image/png');
+    const m=document.createElement('div');m.className='modal';
+    m.innerHTML=`<img src="${url}" alt="بطاقة ردّ المستقبل"><p>${g('اضغط','اضغطي')} مطوّلًا على الصورة لحفظها، أو استخدم زر التنزيل</p><div class="row"><a href="${url}" download="rad-almustaqbal.png">تنزيل</a><button type="button">إغلاق</button></div>`;
+    m.querySelector('button').onclick=()=>m.remove(); document.body.appendChild(m);
+  }
+  function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+
+  /* ---- boot ---- */
+  restoreQueue();
+  (async()=>{try{const d=await rpc('rf_get');session=d.state.session;stage=d.state.stage||0;
+      if(P.session&&P.session!==session){P={pid:'p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36)};save()}
+      if(P.joined&&!d.people.some(p=>p.pid===P.pid)){P.joined=false;P.name=null;P.log=[];P.flowDone=0;P.input=null;save()}
+    }catch(e){} render(); advance(); setTimeout(poll,2000);})();
+}
+
+/* =====================================================================
+   HOST
+   ===================================================================== */
+function host(){
+  document.body.classList.add('host');
+  const STAGES=[{k:'join',t:'الانضمام',m:0},{k:'review',t:'المراجعة',m:2},{k:'present',t:'الهدف والعرض',m:2},{k:'dialogue',t:'الحوار',m:3},{k:'spot',t:'ردّ على الشاشة',m:1},{k:'judge',t:'الحكم',m:2},{k:'bye',t:'الوداع',m:0}];
+  let pin=null; try{pin=sessionStorage.getItem('radd-pin')}catch(e){}
+  let D=null, skew=0, sel=null, letterOn=false, typed=0, typeTimer=null, resetArm=false, lastStage=-1;
+  const partURL=location.origin+location.pathname;
+
+  function login(msg){
+    root.innerHTML=`<form class="h-login" id="lf"><h1>ردّ المستقبل · شاشة الميسّر</h1><input id="pn" type="password" inputmode="numeric" autocomplete="off" aria-label="الرمز" placeholder="••••"><button>دخول</button><div style="color:#F08A7E;min-height:1.2em">${esc(msg||'')}</div></form>`;
+    document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('pn').value.trim();
+      try{D=await rpc('rf_admin',{p_pin:v,p_action:'check'});pin=v;try{sessionStorage.setItem('radd-pin',v)}catch(e){}start()}catch(err){login('الرمز غير صحيح')}};
+  }
+  async function act(action,arg){ try{D=await rpc('rf_admin',{p_pin:pin,p_action:action,p_arg:arg||{}});draw()}catch(e){if(/رمز/.test(e.message)){pin=null;login('أدخل الرمز مرة أخرى')}} }
+  async function poll(){ try{D=await rpc('rf_get');skew=Date.parse(D.now)-Date.now();draw()}catch(e){} }
+  function start(){draw();setInterval(poll,1500);setInterval(tick,1000)}
+  pin?(async()=>{try{D=await rpc('rf_admin',{p_pin:pin,p_action:'check'});start()}catch(e){login()}})():login();
+
+  const st=()=>D&&D.state?D.state.stage:0;
+  const people=()=>D?D.people:[];
+  const count=(key,opts)=>{const c={};opts.forEach(([k])=>c[k]=0);people().forEach(p=>{const v=p.data&&p.data[key];if(v in c)c[v]++});return c};
+  const ago=up=>{const s=Math.max(0,Math.round((Date.now()+skew-Date.parse(up))/1000));return s<5?'الآن':s<60?ar(s)+' ث':ar(Math.floor(s/60))+' د'};
+
+  function tiles(list,opt={}){
+    const n=Math.max(opt.min||0,list.length);
+    let h='';
+    for(let i=0;i<n;i++){const p=list[i];
+      if(!p){h+=`<div class="tile empty"><span class="n">بانتظار مشارك</span><span class="m"></span></div>`;continue}
+      const d=p.data||{}; const fresh=(Date.now()+skew-Date.parse(p.up))<40000;
+      const body=d.typing&&fresh?'<span class="dots"><b></b><b></b><b></b></span>':esc(d.last||'انضم للتو');
+      const tag=opt.click?'button':'div';
+      h+=`<${tag} class="tile ${opt.sel===p.pid?'hl':''}" ${opt.click?`data-pid="${p.pid}" type="button"`:''}><span class="n">${esc(p.name)}<i>${opt.sub?esc(opt.sub(p)):ago(p.up)}</i></span><span class="m ${d.lw==='m'?'':'a'}">${opt.line?esc(opt.line(p)):body}</span></${tag}>`;}
+    return `<div class="tiles ${opt.compact?'compact':''}">${h}</div>`;
+  }
+  function tally(c,labels,hot){const tot=Object.values(c).reduce((a,b)=>a+b,0);
+    return `<div class="tally">${Object.keys(c).map(k=>`<div class="tr ${k===hot?'hot':''}"><span>${esc(labels[k])}</span><span class="b"><i style="width:${tot?c[k]/tot*100:0}%"></i></span><span class="v">${ar(c[k])}</span></div>`).join('')}</div>`}
+
+  function batch(){
+    const ps=people(); const N=ps.filter(p=>p.data&&p.data.fut!==undefined||p.data&&p.data.obs).length;
+    const wrote=ps.filter(p=>p.data&&p.data.min&&p.data.obs).length;
+    if(!wrote) return 'ستُكتب رسالة الدفعة هنا حين تصل رسائل المشاركين.';
+    const top=(key,opts)=>{const c=count(key,opts);return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]};
+    const TP={q:'بسؤال تطبيقي',card:'ببطاقة التزام',round:'بجملة من كل متدرب',letter:'برسالة المستقبل',other:'بأداة من اختياره'};
+    const OP={time:'ضيق الوقت',weak:'ضعف التفاعل',survey:'أن تطلب الجهة استبانة',forget:'النسيان',other:'عقبات يسمّيها كل منكم بطريقته'};
+    const v=count('verdict',VERD); const yes=v.yes+v.mod;
+    const rs=n=>n===1?'رسالة واحدة':n===2?'رسالتان':n<=10?ar(n)+' رسائل':ar(n)+' رسالة';
+    let s=`كُتبت اليوم ${rs(wrote)}. أكثركم سيختم أول جلسة ${TP[top('tool',TOOLS)]}، وأكثر ما تخشونه ${OP[top('obs',OBS)]}، وأكثر مدة اخترتموها للختام ${MINL[top('min',MINS)]}.`;
+    if(v.yes+v.mod+v.no) s+=` ${ar(yes)} منكم يرون أن رسالة المستقبل تصلح لبرامجهم${v.mod?`، و${ar(v.mod)} سيعدّلونها لتناسب جمهورهم`:''}.`;
+    s+=' والختام الجيد لا يُنهي التدريب، بل يبدأ التطبيق.';
+    return s;
+  }
+
+  function body(){
+    const s=st(), ps=people();
+    if(s===0) return `<div class="joinrow"><div class="qr" id="qr"></div><div style="display:flex;flex-direction:column;gap:8px"><p>افتح الكاميرا وامسح الرمز، أو اكتب الرابط:</p><div class="url">${esc(partURL.replace(/^https?:\/\//,''))}</div><p>اكتب اسمك، واختر أستاذ أو أستاذة.</p></div></div>${tiles(ps,{min:16})}`;
+    if(s===1){const c=count('q1',Q1),c2=count('q2',Q2),n=ps.filter(p=>p.data&&p.data.q1).length;
+      return `<p class="sq">كيف تختم جلساتك عادة؟<small>${ar(n)} من ${ar(ps.length)} أجابوا</small></p>${tally(c,Q1H,'commit')}
+      <p class="sub2">بعد أسبوع، ماذا يبقى مع المتدرب؟ معظمه ${ar(c2.most)} · القليل ${ar(c2.little)} · لا أعرف ${ar(c2.dk)}</p>${tiles(ps,{compact:true})}`}
+    if(s===2) return `<p class="goal">في هذه الدقائق العشر يحدد كلٌّ منا كيف سيختم أول جلسة يقدّمها، ويكتب رسالة لنفسه، ثم نحكم: هل يناسب هذا النشاط برامجنا؟</p>
+      <p class="quote">مايكل ويلكينسون: حين يكتب المتدرب التزامًا محددًا ويشاركه مع غيره، يرتفع احتمال التطبيق.</p>
+      <div class="steps"><div class="step"><span class="k">١</span><b>اختر أداة</b><span>واحدة تطبّقها فعلًا</span></div><div class="step"><span class="k">٢</span><b>اكتب التزامك</b><span>بكلماتك أنت</span></div><div class="step"><span class="k">٣</span><b>شاركه</b><span>مع من يهمه أمرك</span></div><div class="step"><span class="k">٤</span><b>عُد إليه</b><span>بنفسك بعد مدة</span></div></div>`;
+    if(s===3){const done=ps.filter(p=>p.data&&p.data.fut!==undefined||p.data&&p.data.letter!==undefined||p.data&&p.data.after!==undefined).length;
+      const wrote=ps.filter(p=>p.data&&(p.data.lw==='f'||p.data.verdict)).length;
+      return `<p class="sq">أول جلسة تقدمها بعد البرنامج، بماذا ستختمها؟<small>وصل ردّ المستقبل إلى ${ar(wrote)} من ${ar(ps.length)}</small></p>${tiles(ps,{min:Math.min(16,Math.max(ps.length,4))})}`}
+    if(s===4){const al=ps.filter(p=>p.data&&p.data.allow==='true'&&p.data.letter);
+      const p=al.find(x=>x.pid===sel);
+      const card=p?`<div class="big"><span class="w">${esc(p.name)}، بعد ثلاثة أشهر</span><p class="l"><b>${p.g==='f'?'رسالتها':'رسالته'}:</b> ${esc(p.data.letter)}</p><p class="f">${esc(p.data.fut||'')}</p></div>`
+        :`<p class="empty-note">${al.length?'اختر بطاقة لتكبيرها وقراءتها.':'لم يسمح أحد بالعرض بعد. حين يضغط المشارك «أسمح بعرض ردّي» تظهر بطاقته هنا.'}</p>`;
+      return `<p class="sq">ردّ على الشاشة<small>سمح بالعرض ${ar(al.length)} من ${ar(ps.length)}</small></p>${card}${tiles(al,{click:true,sel,compact:true,line:x=>`${lab(TOOLS,x.data.tool)} · ${lab(OBS,x.data.obs)}`,sub:()=>''})}`}
+    if(s===5){const v=count('verdict',VERD);const mods=ps.filter(p=>p.data&&p.data.mod).slice(-4);
+      const txt=batch(); const shown=letterOn?txt.slice(0,typed):'';
+      return `<p class="sq">هل يناسب نشاط رسالة المستقبل برامجك؟</p>
+      <div class="votes">${VERD.map(([k,l])=>`<div class="vote"><b>${ar(v[k])}</b><span>${l}</span></div>`).join('')}</div>
+      ${mods.length?`<div class="mods">${mods.map(p=>`<div><b>${esc(p.name)}:</b> ${esc(p.data.mod)}</div>`).join('')}</div>`:''}
+      ${letterOn?`<div><p class="sub2">رسالة الدفعة</p><p class="letter">${esc(shown)}${typed<txt.length?'<span class="caret"></span>':''}</p></div>`:''}`}
+    if(s===6) return `<div class="thanks"><p>ردّ المستقبل · ممارسة المهارات ATD</p><h2>شكرًا لكم على ستة أيام<br>من الحضور والعطاء</h2><p>الختام الجيد لا يُنهي التدريب، بل يبدأ التطبيق</p><p class="sig">عبدالعزيز الشهراني</p></div>`;
+    return '';
+  }
+
+  function draw(){
+    if(!D||!pin) return;
+    const s=st();
+    if(s!==lastStage){ if(s!==5){letterOn=false;typed=0;clearInterval(typeTimer)} if(s!==4) sel=null; lastStage=s; }
+    const active=document.activeElement&&document.activeElement.id;
+    root.innerHTML=`<div class="h">
+      <div class="h-top"><div class="pills">${STAGES.map((x,i)=>`<button class="pill ${i===s?'on':''}" data-st="${i}">${x.t}</button>`).join('')}</div>
+        <div class="h-meta"><span>المشاركون ${ar(people().length)}</span><span class="tm" id="tm"></span></div></div>
+      <div class="h-body">${body()}</div>
+      <div class="h-foot"><span>رابط المشاركين: ${esc(partURL.replace(/^https?:\/\//,''))}</span>
+        <div class="ctl">${s===5?`<button class="hb" id="wl">${letterOn?'أعد كتابة رسالة الدفعة':'اكتب رسالة الدفعة'}</button>`:''}
+        <button class="hb" id="rs">${resetArm?'اضغط مرة ثانية للمسح':'جلسة جديدة'}</button>
+        <button class="hb" id="pv" ${s===0?'disabled':''}>السابق</button><button class="hb go" id="nx" ${s===6?'disabled':''}>التالي</button></div></div></div>`;
+    root.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>act('stage',{stage:+b.dataset.st}));
+    root.querySelector('#nx').onclick=()=>act('stage',{stage:s+1});
+    root.querySelector('#pv').onclick=()=>act('stage',{stage:s-1});
+    root.querySelector('#rs').onclick=()=>{if(!resetArm){resetArm=true;draw();setTimeout(()=>{resetArm=false;draw()},3000);return}resetArm=false;sel=null;letterOn=false;act('new')};
+    const wl=root.querySelector('#wl'); if(wl) wl.onclick=()=>{letterOn=true;typed=0;clearInterval(typeTimer);const len=batch().length;typeTimer=setInterval(()=>{typed+=2;if(typed>=len){typed=len;clearInterval(typeTimer)}draw()},45);draw()};
+    root.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{sel=b.dataset.pid;draw()});
+    const q=document.getElementById('qr'); if(q&&window.QRCode){new QRCode(q,{text:partURL,width:170,height:170,correctLevel:QRCode.CorrectLevel.M})}
+    tick();
+  }
+  function tick(){
+    const el=document.getElementById('tm'); if(!el||!D) return;
+    const s=st(), lim=STAGES[s].m*60, sec=Math.max(0,Math.floor((Date.now()+skew-Date.parse(D.state.stageAt))/1000));
+    const mm=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+    el.textContent=lim?ar(mm(sec))+' / '+ar(mm(lim)):ar(mm(sec)); el.classList.toggle('over',lim>0&&sec>lim);
+  }
+  document.addEventListener('keydown',e=>{ if(!D||!pin||e.target.closest('input,textarea')) return;
+    if(e.key==='ArrowLeft'||e.key==='PageDown') act('stage',{stage:Math.min(6,st()+1)});
+    if(e.key==='ArrowRight'||e.key==='PageUp') act('stage',{stage:Math.max(0,st()-1)}); });
+}
+})();
+</script>
+</body>
+</html>
