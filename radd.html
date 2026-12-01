@@ -125,7 +125,7 @@ button.tile{cursor:pointer;font-family:inherit}
 .big{background:var(--card);color:var(--ink);border-radius:14px;padding:22px 28px;border:2px solid var(--gold);display:flex;flex-direction:column;gap:10px}
 .big .w{color:var(--atd);font-weight:700;font-size:16px}
 .big .l{font-size:clamp(17px,1.7vw,23px);line-height:1.8;margin:0}
-.big .f{font-size:clamp(16px,1.5vw,21px);line-height:1.85;color:var(--sub);margin:0}
+.big .f{font-size:clamp(16px,1.5vw,21px);line-height:1.85;color:var(--sub);margin:0;white-space:pre-line}
 .votes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .vote{background:var(--navy2);border:1px solid var(--navyline);border-radius:12px;padding:14px;text-align:center}
 .vote b{display:block;font-size:44px;color:var(--gold);line-height:1.1;font-variant-numeric:tabular-nums}
@@ -223,19 +223,23 @@ function participant(){
         survey:()=>`لا تعارض بين الاثنين: ${g('ضع','ضعي')} الاستبانة قبل الختام، لا بعده.`,
         forget:()=>'أصدق إجابة: أكثر الالتزامات تموت بالنسيان لا بالرفض. وفي آخر المحادثة زر يحفظ رسالتك صورة في جوالك.',
         other:t=>`«${t}»: عقبة حقيقية، وتسميتها أول خطوة لتجاوزها.`},
-    letter:()=>`${g('اكتب','اكتبي')} لنفسك جملة أو جملتين: ماذا ${g('تريد','تريدين')} أن ${g('تتذكر','تتذكري')} قبل أول جلسة؟`,
+    letter:()=>`${g('اكتب','اكتبي')} لنفسك جملة أو جملتين: ماذا ${g('تريد','تريدين')} أن ${g('تتذكره','تتذكريه')} قبل أول جلسة ${g('تقدمها','تقدمينها')}؟`,
     letterPh:()=>`مثال: لا ${g('تتنازل','تتنازلي')} عن آخر خمس دقائق`,
-    f1:L=>`قرأتُ ما ${g('كتبتَه','كتبتِه')} لي: «${L}». وهذا ما حدث بعدها.`,
-    f2:{time:()=>'في أول جلسة تأخر المحتوى فعلًا، لكن الختام كان مكتوبًا في الجدول من البداية، فلم يُحذف.',
-        weak:()=>`كان الحضور هادئًا كما ${g('توقعت','توقعتِ')}، فبدأ الختام بالكتابة الفردية، وكتب حتى أكثرهم صمتًا.`,
-        survey:()=>'طلبت الجهة الاستبانة كالعادة، فجاءت قبل الختام لا بعده.',
-        forget:()=>`كادت الفكرة تضيع في زحمة العمل، لكن صورة هذه الرسالة كانت في جوالك، ${g('فقرأتها','فقرأتِها')} ليلة الجلسة.`,
-        other:t=>`واجهتك العقبة التي ${g('سمّيتها','سمّيتِها')}: «${t}»، لكنك ${g('كنت مستعدًّا','كنتِ مستعدة')} لها لأنك ${g('سمّيتها','سمّيتِها')} مبكرًا.`},
-    f3:{q:m=>`وفي آخر ${m} ${g('سألتهم','سألتِهم')}: ما أول خطوة ستفعلها، ومتى؟ فكتب كل واحد خطته بيده.`,
-        card:m=>`وفي آخر ${m} ${g('وزّعت','وزّعتِ')} البطاقات، فكتب كل متدرب خطوته وموعدها، وصوّرها بعضهم قبل أن يغادر.`,
-        round:m=>`وفي آخر ${m} دارت جملة واحدة على الجميع، ${g('فسمعت','فسمعتِ')} أصواتًا لم ${g('تسمعها','تسمعيها')} طوال الجلسة.`,
-        letter:m=>`وفي آخر ${m} كتب كل متدرب رسالة لنفسه، كما ${g('فعلت','فعلتِ')} اليوم.`,
-        other:(m,t)=>`وفي آخر ${m} ${g('جرّبت','جرّبتِ')} ما ${g('اخترته','اخترتِه')}: «${t}»، فكانت آخر دقائق الجلسة لهم لا لك.`},
+    p1:L=>`رسالتك محفوظة كما ${g('كتبتها','كتبتِها')}: «${L}»`,
+    say:{q:()=>'«قبل أن نغادر: ما أول شيء ستطبقه من جلسة اليوم، ومتى؟ اكتبه في سطر واحد.»',
+        card:()=>'«في هذه البطاقة سطران: سأطبّق… ومتى… احتفظ بها معك.»',
+        round:()=>`«جملة واحدة من كل واحد: ما الذي ستأخذه معك من اليوم؟» ${g('وابدأ أنت بجملتك','وابدئي أنتِ بجملتكِ')}.`,
+        letter:()=>'«اكتب رسالة قصيرة لنفسك: ماذا ستطبق، ومتى، وما الذي قد يمنعك؟ ثم صوّرها.»',
+        other:()=>'«قبل أن نغادر: اكتب خطوتك القادمة من جلسة اليوم في سطر واحد.»'},
+    otherWay:t=>`${g('اختم','اختمي')} بـ«${t}»، ثم ${g('اطلب','اطلبي')} من كل متدرب أن يكتب خطوته القادمة في سطر واحد.`,
+    fix:{time:()=>`${g('ضع','ضعي')} الختام في الجدول بوقت ثابت، ${g('وإذا تأخرت فاختصر','وإذا تأخرتِ فاختصري')} من المحتوى لا من الختام.`,
+        weak:()=>`${g('ابدأ','ابدئي')} بدقيقة كتابة فردية قبل أي مشاركة، فالمتدرب الصامت يكتب أكثر مما يتكلم.`,
+        survey:()=>`${g('اجعل','اجعلي')} الاستبانة قبل الختام بدقائق، ليكون الختام آخر ما في الجلسة.`,
+        forget:()=>`${g('احفظ','احفظي')} هذه الخطة صورة، ${g('واجعلها','واجعليها')} آخر شريحة في عرضك.`,
+        other:()=>`${g('جهّز','جهّزي')} لها حلًّا واحدًا من الآن، ${g('واكتبه','واكتبيه')} تحت رسالتك.`},
+    plan:(tool,m,sayB,obs,fix)=>`خطة ختامك في أول جلسة:\n• الأداة: ${tool}\n• الوقت: آخر ${m} من الجلسة\n• ${sayB}\n• العقبة: ${obs}\n• الحل: ${fix}`,
+    p3:()=>`${g('احفظها','احفظيها')} صورة، ${g('وارجع','وارجعي')} إليها قبل الجلسة بيوم.`,
+    p3f:()=>'الزر في الأسفل يحفظها صورة في جوالك.',
     verdict:()=>`سؤال أخير: هل يناسب نشاط رسالة المستقبل برامجك؟`,
     vAsk:{yes:()=>`ما الذي ${g('أعجبك','أعجبكِ')} فيه؟ سطر واحد يكفي.`,mod:()=>'أي تعديل؟ سطر واحد يكفي.',no:()=>'ما السبب؟ سطر واحد يكفي، ورأيك مهم.'},
     vR:{yes:t=>`«${t}»: ملاحظة في محلها. ${g('جرّبه','جرّبيه')} كما هو في أول فرصة.`,
@@ -245,7 +249,7 @@ function participant(){
   };
   const MING={'2':'دقيقتين','5':'خمس دقائق','10':'عشر دقائق'};
   const cut=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
-  const futWho=()=>`${name()}، بعد ثلاثة أشهر`;
+  const futWho=()=>'ATD · خطة ختامك';
   const STEP=10000; // seconds between successive replies
 
   /* ---- flow ---- */
@@ -277,10 +281,13 @@ function participant(){
                      else bot([{t:T.obsR[val]()},{t:T.letter(),d:STEP}],{key:'letter',text:T.letterPh(),long:true}); }
     if(key==='obsText') bot([{t:T.obsR.other(cut(val,60))},{t:T.letter(),d:STEP}],{key:'letter',text:T.letterPh(),long:true});
     if(key==='letter'){
-      const m=MING[A.min]||'دقائق الجلسة';
-      const fut=[T.f1(cut(val,120)), A.obs==='other'?T.f2.other(cut(A.obsText,60)):T.f2[A.obs](), A.tool==='other'?T.f3.other(m,cut(A.toolText,60)):T.f3[A.tool](m)];
-      patch.fut=fut[1]+' '+fut[2];
-      bot([{t:fut[0],w:'f'},{t:fut[1],w:'f',d:STEP},{t:fut[2],w:'f',d:STEP}],{key:'after',actions:true},'end');
+      const toolL=A.tool==='other'?`«${cut(A.toolText,50)}»`:lab(TOOLS,A.tool);
+      const obsL=A.obs==='other'?`«${cut(A.obsText,50)}»`:lab(OBS,A.obs);
+      const sayB=A.tool==='other'?'الطريقة: '+T.otherWay(cut(A.toolText,50)):g('قل','قولي')+' لهم: '+T.say[A.tool]();
+      const ot=String(A.obsText||''); const fk=A.obs!=='other'?A.obs:/وقت|زمن|مستعجل|عجل/.test(ot)?'time':/تفاعل|صمت|صامت|مشارك|حماس|ملل/.test(ot)?'weak':/استبان|تقييم/.test(ot)?'survey':/نسي|نسيان|أنسى|انسى/.test(ot)?'forget':'other';
+      const plan=T.plan(toolL,MING[A.min]||'دقائق',sayB,obsL,T.fix[fk]());
+      P.plan=plan; patch.fut=plan;
+      bot([{t:T.p1(cut(val,120)),w:'f'},{t:plan,w:'f',d:STEP/2},{t:A.obs==='forget'?T.p3f():T.p3(),w:'f',d:STEP}],{key:'after',actions:true},'end');
     }
     if(key==='after'){ /* allow / continue */ }
     if(key==='verdict') bot([{t:T.vAsk[val]()}],{key:'mod',text:'سطر واحد…'});
@@ -409,8 +416,8 @@ function participant(){
       {t:P.name,f:font(700,56),c:'#1E2638',gap:40},
       {t:'رسالتي لنفسي',f:font(700,30),c:'#C8643F',gap:10},
       {t:A.letter||'',f:font(400,38),c:'#1E2638',gap:44,lh:64},
-      {t:'ردّ المستقبل',f:font(700,30),c:'#C8643F',gap:10},
-      {t:(P.log||[]).filter(m=>m.w==='f').slice(1).map(m=>m.t).join(' '),f:font(400,34),c:'#5E6577',gap:44,lh:58},
+      {t:'خطة ختامي',f:font(700,30),c:'#C8643F',gap:10},
+      {t:(P.plan||'').replace(/^.*\n/,''),f:font(400,34),c:'#1E2638',gap:44,lh:60},
     ];
     const th=(P.log||[]).find(m=>m.w==='t'); if(th) blocks.push({t:th.t,f:font(400,32),c:'#1E2638',gap:0,lh:54,box:true});
     const wrap=(text,f,maxW)=>{cx.font=f;const out=[];text.split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const tl=line?line+' '+w:w;if(cx.measureText(tl).width>maxW&&line){out.push(line);line=w}else line=tl});out.push(line)});return out};
@@ -503,7 +510,7 @@ function host(){
       return `<p class="sq">أول جلسة تقدمها بعد البرنامج، بماذا ستختمها؟<small>وصل ردّ المستقبل إلى ${ar(wrote)} من ${ar(ps.length)}</small></p>${tiles(ps,{min:Math.min(16,Math.max(ps.length,4))})}`}
     if(s===4){const al=ps.filter(p=>p.data&&p.data.allow==='true'&&p.data.letter);
       const p=al.find(x=>x.pid===sel);
-      const card=p?`<div class="big"><span class="w">${esc(p.name)}، بعد ثلاثة أشهر</span><p class="l"><b>${p.g==='f'?'رسالتها':'رسالته'}:</b> ${esc(p.data.letter)}</p><p class="f">${esc(p.data.fut||'')}</p></div>`
+      const card=p?`<div class="big"><span class="w">${esc(p.name)} · خطة الختام</span><p class="l"><b>${p.g==='f'?'رسالتها':'رسالته'}:</b> ${esc(p.data.letter)}</p><p class="f">${esc(String(p.data.fut||'').replace(/^.*\n/,''))}</p></div>`
         :`<p class="empty-note">${al.length?'اختر بطاقة لتكبيرها وقراءتها.':'لم يسمح أحد بالعرض بعد. حين يضغط المشارك «أسمح بعرض ردّي» تظهر بطاقته هنا.'}</p>`;
       return `<p class="sq">ردّ على الشاشة<small>سمح بالعرض ${ar(al.length)} من ${ar(ps.length)}</small></p>${card}${tiles(al,{click:true,sel,compact:true,line:x=>`${lab(TOOLS,x.data.tool)} · ${lab(OBS,x.data.obs)}`,sub:()=>''})}`}
     if(s===5){const v=count('verdict',VERD);const mods=ps.filter(p=>p.data&&p.data.mod).slice(-4);
