@@ -187,7 +187,7 @@ function participant(){
     welcome:()=>[`أهلًا ${name()}. ستة أيام من التدريب وصلت لآخرها، والدقائق العشر القادمة عن أهم لحظة في أي برنامج: الختام.`,
       `سأسألك أسئلة قصيرة، وأرد عليك بعد كل إجابة. ${g('انتظر','انتظري')} إشارة الميسّر.`],
     q1:()=>`كيف ${g('تختم','تختمين')} جلساتك عادة؟`,
-    r1:{sum:()=>`الملخص يريحك ويريحهم، لكن من يتكلم في آخر دقيقة؟ ${g('أنت','أنتِ')}، لا هم.`,
+    r1:{sum:()=>`الملخص يريحك ويريحهم، لكن من يتكلم في آخر دقيقة، ${g('أنت','أنتِ')} أو هم؟`,
         qa:()=>'الأسئلة والأجوبة تفتح الباب، لكن غالبًا لا يتكلم فيها إلا الأجرأ.',
         survey:()=>`الاستبانة تقيس رضاهم ${g('عنك','عنكِ')}، لا ما سيفعلونه غدًا.`,
         time:()=>'أصدق إجابة، وأغلبنا مر بها: المحتوى يأكل دقائق الختام.',
@@ -209,7 +209,7 @@ function participant(){
     minR:{'2':()=>'دقيقتان تكفيان إذا كان السؤال واضحًا والورقة جاهزة.',
         '5':()=>'خمس دقائق كافية ليكتب كل متدرب جوابه بنفسه.',
         '10':()=>`عشر دقائق مساحة كريمة، ${g('احمها','احميها')} من زحف المحتوى.`},
-    tip:{q:()=>`${g('جرّب','جرّبي')}: «ما أول شيء ستفعله غدًا، ومتى؟» كلمة «متى» تجعل الجواب خطة.`,
+    tip:{q:()=>'نصيحة لجلستك: اختم بسؤال واحد عن أول خطوة وموعدها، فكلمة «متى» تجعل الجواب خطة.',
         card:()=>`${g('اطلب','اطلبي')} منهم كتابة «متى» لا «ماذا» فقط.`,
         round:()=>`${g('ابدأ','ابدئي')} بنفسك بجملة قصيرة، فيعرفون الطول المطلوب.`,
         letter:()=>`${g('اجعل','اجعلي')} الرسالة ثلاثة أسطر: ماذا، ومتى، وما العقبة.`,
@@ -260,12 +260,12 @@ function participant(){
   function answer(key,val,label){
     P.input=null; P.ans=P.ans||{}; P.ans[key]=val;
     push('m',label||val); const A=P.ans; const patch={[key]:val};
-    if(key==='q1') bot([{t:T.r1[val]()},{t:T.q2(),d:STEP}],{key:'q2',chips:Q2});
+    if(key==='q1') bot([{t:T.r1[val]()},{t:T.q2(),d:STEP/2}],{key:'q2',chips:Q2});
     if(key==='q2') bot([{t:T.r2[val]()},{t:T.look(),d:STEP*0.8}],null,'end');
     if(key==='tool'){ if(val==='other') bot([{t:T.toolAsk()}],{key:'toolText',text:'أداة الختام…'});
                       else bot([{t:T.toolR[val]()},{t:T.min(),d:STEP}],{key:'min',chips:MINS}); }
     if(key==='toolText') bot([{t:T.toolR.other(val)},{t:T.min(),d:STEP}],{key:'min',chips:MINS});
-    if(key==='min') bot([{t:T.minR[val]()},{t:T.tip[A.tool](),d:STEP},{t:T.obs(),d:STEP}],{key:'obs',chips:OBS});
+    if(key==='min') bot([{t:T.minR[val]()},{t:T.tip[A.tool](),d:STEP},{t:T.obs(),d:STEP/2}],{key:'obs',chips:OBS});
     if(key==='obs'){ if(val==='other') bot([{t:T.obsAsk()}],{key:'obsText',text:'العقبة…'});
                      else bot([{t:T.obsR[val]()},{t:T.letter(),d:STEP}],{key:'letter',text:'رسالتي لنفسي…',long:true}); }
     if(key==='obsText') bot([{t:T.obsR.other(val)},{t:T.letter(),d:STEP}],{key:'letter',text:'رسالتي لنفسي…',long:true});
