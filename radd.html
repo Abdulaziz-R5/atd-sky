@@ -60,6 +60,8 @@ input,textarea{font-family:inherit}
 .send:disabled{opacity:.4}
 .foot{font-size:11px;color:var(--mute);text-align:center}
 .wait{font-size:14px;color:var(--sub);text-align:center;padding:4px}
+.ahead{background:#FFF4D6;color:#7A5A12;border-radius:10px;padding:6px 10px;font-size:13.5px;text-align:center}
+.prog{color:var(--hi)}.prog.ok{color:#8FD19E;font-weight:700}
 .modal{position:fixed;inset:0;background:rgba(20,24,36,.7);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
 .modal img{max-width:100%;max-height:72vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .modal p{color:#fff;margin:0;font-size:14px;text-align:center}
@@ -255,7 +257,9 @@ function participant(){
     if(f==='dialogue') bot([{t:T.tool()}],{key:'tool',chips:TOOLS});
     if(f==='judge') bot([{t:T.verdict()}],{key:'verdict',chips:VERD});
   }
-  function endFlow(){P.flowDone=(P.flowDone||0)+1;P.flowOn=null;save();advance()}
+  const STN=['الانضمام','المراجعة','الهدف والعرض','الحوار','ردّ على الشاشة','الحكم','الوداع'];
+  const NEXTST={review:2,present:3,dialogue:4,judge:6};
+  function endFlow(){P.flowDone=(P.flowDone||0)+1;P.flowOn=null;save();sync({fd:P.flowDone});advance()}
   function advance(){
     if(!P.name||P.flowOn||queue.length||(P.input&&!P.input.actions)) return;
     const next=FLOWS[P.flowDone||0]; if(next&&stage>=UNLOCK[next]) startFlow(next);
@@ -286,7 +290,7 @@ function participant(){
 
   /* ---- message queue ---- */
   function push(w,t){P.log=P.log||[];P.log.push({w,t});save()}
-  function runAfter(tag){ if(tag==='end') endFlow(); else if(tag==='done'){P.done=true;P.flowDone=(P.flowDone||0)+1;P.flowOn=null;save()} else if(tag==='adv') advance(); }
+  function runAfter(tag){ if(tag==='end') endFlow(); else if(tag==='done'){P.done=true;P.flowDone=(P.flowDone||0)+1;P.flowOn=null;save();sync({fd:P.flowDone})} else if(tag==='adv') advance(); }
   function bot(items,input,after){
     let acc=0;
     items.forEach((it,k)=>{acc+= (k===0? 900 : (it.d||STEP)); queue.push({...it,at:Date.now()+acc})});
@@ -340,9 +344,9 @@ function participant(){
     }).join('');
     const typing=queue.some(q=>q.t)?'<div class="typing" aria-label="يكتب"><i></i><i></i><i></i></div>':'';
     root.innerHTML=`<div class="app">
-      <div class="top"><b>ردّ المستقبل</b><span>${esc(P.name)}</span></div>
+      <div class="top"><b>ردّ المستقبل</b><span>${esc(STN[stage]||'')} · ${esc(P.name)}</span></div>
       <div class="chat" id="chat" aria-live="polite">${log}${typing}</div>
-      <div class="dock" id="dock">${dockHTML()}<div class="foot">ردود مُعدّة مسبقًا، وتُختار حسب إجابتك</div></div></div>`;
+      <div class="dock" id="dock">${P.flowOn&&stage>=NEXTST[P.flowOn]?`<div class="ahead">انتقل الميسّر للمحطة التالية، ${g('أكمل','أكملي')} إجابتك</div>`:''}${dockHTML()}<div class="foot">ردود مُعدّة مسبقًا، وتُختار حسب إجابتك</div></div></div>`;
     bindDock();
     requestAnimationFrame(()=>{window.scrollTo(0,document.body.scrollHeight)});
   }
@@ -352,7 +356,7 @@ function participant(){
     if(!I){
       const next=FLOWS[P.flowDone||0];
       if(P.done) return `<div class="chips"><button class="chip on" data-save>احفظ رسالتي صورة</button></div>`;
-      if(next) return `<div class="wait">${g('انتظر','انتظري')} إشارة الميسّر للمحطة التالية</div>`;
+      if(next) return `<div class="wait">${(P.flowDone||0)>0?'أنهيت هذه المحطة. ننتقل معًا حين ينتهي الجميع.':g('انتظر','انتظري')+' إشارة الميسّر للبدء'}</div>`;
       return '';
     }
     if(I.chips) return `<div class="chips">${I.chips.map(([k,l])=>`<button class="chip" data-k="${k}" data-l="${esc(l)}">${esc(l)}</button>`).join('')}</div>`;
@@ -428,7 +432,7 @@ function participant(){
   (async()=>{try{const d=await rpc('rf_get');session=d.state.session;stage=d.state.stage||0;
       if(P.session&&P.session!==session){P={pid:'p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36)};save()}
       if(P.joined&&!d.people.some(p=>p.pid===P.pid)){P.joined=false;P.name=null;P.log=[];P.flowDone=0;P.input=null;save()}
-    }catch(e){} render(); advance(); setTimeout(poll,2000);})();
+    }catch(e){} render(); advance(); if(P.joined) sync({fd:P.flowDone||0}); setTimeout(poll,2000);})();
 }
 
 /* =====================================================================
@@ -512,6 +516,9 @@ function host(){
     return '';
   }
 
+  function prog(){const need={1:1,2:2,3:3,5:4}[st()]; const ps=people(); if(!need||!ps.length) return '';
+    const done=ps.filter(p=>(+((p.data||{}).fd)||0)>=need).length, all=done===ps.length;
+    return `<span class="prog ${all?'ok':''}">${all?'✓ أنهى الجميع المحطة':'أنهى المحطة '+ar(done)+' من '+ar(ps.length)}</span>`}
   function draw(){
     if(!D||!pin) return;
     const s=st();
@@ -519,7 +526,7 @@ function host(){
     const active=document.activeElement&&document.activeElement.id;
     root.innerHTML=`<div class="h">
       <div class="h-top"><div class="pills">${STAGES.map((x,i)=>`<button class="pill ${i===s?'on':''}" data-st="${i}">${x.t}</button>`).join('')}</div>
-        <div class="h-meta"><span>المشاركون ${ar(people().length)}</span><span class="tm" id="tm"></span></div></div>
+        <div class="h-meta">${prog()}<span>المشاركون ${ar(people().length)}</span><span class="tm" id="tm"></span></div></div>
       <div class="h-body">${body()}</div>
       <div class="h-foot"><span>رابط المشاركين: ${esc(partURL.replace(/^https?:\/\//,''))}</span>
         <div class="ctl">${s===5?`<button class="hb" id="wl">${letterOn?'أعد كتابة رسالة الدفعة':'اكتب رسالة الدفعة'}</button>`:''}
