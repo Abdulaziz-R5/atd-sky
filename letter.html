@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>رسالة المستقبل · ممارسة المهارات ATD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --ink:#14213D; --ink2:#22335C; --paper:#F7F3EA; --card:#FFFDF8; --line:#E4DCCB; --muted:#6B6457;
+  --wax:#9E2A2B; --wax2:#B8413F; --gold:#C9A24D; --gold-l:#F3E8CC; --sage:#2F7A5F; --sage-l:#E3F1EA;
+  --a:#2F7A5F; --b:#B86A2A; --c:#3B5FA0;
+  --serif:"Amiri","Times New Roman",serif; --sans:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:17px;line-height:1.7;direction:rtl;
+  padding:16px max(16px,env(safe-area-inset-left)) 48px max(16px,env(safe-area-inset-right));-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+#app{max-width:560px;margin:0 auto}
+body.host #app{max-width:1280px}
+h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.35}
+h1{font-size:34px} h2{font-size:26px} h3{font-size:21px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0 0 14px;box-shadow:0 6px 22px rgba(20,33,61,.05)}
+.card.dark{background:var(--ink);color:#F3EEE2;border-color:var(--ink)}
+.card.dark .muted{color:#BFC6D8}
+.btn{border:0;border-radius:999px;padding:12px 22px;font-weight:700;background:var(--ink);color:#fff;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.wax{background:var(--wax)} .btn.gold{background:var(--gold);color:#241B05}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.full{width:100%} .btn[disabled]{opacity:.45;cursor:not-allowed}
+input,textarea{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;outline:none;font-size:17px}
+textarea{min-height:92px;resize:vertical;line-height:1.7}
+input:focus,textarea:focus{border-color:var(--gold)}
+label.lb{display:block;font-weight:600;margin:10px 0 6px}
+.err{color:var(--wax);font-size:15px;min-height:1.2em;margin:6px 0 0}
+.ok{color:var(--sage);font-weight:600}
+.pill{display:inline-block;color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.brand{font-family:var(--serif);font-weight:700;font-size:22px;display:flex;align-items:center;gap:10px}
+.brand small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:500}
+.seal-ic{width:34px;height:34px;flex:none}
+/* ROPES rail */
+.rail{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
+.rail span{flex:1 0 auto;text-align:center;font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);background:var(--card);white-space:nowrap}
+.rail span b{font-family:var(--serif);margin-inline-end:4px}
+.rail span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.rail span.done{background:var(--gold-l);border-color:var(--gold-l);color:var(--ink)}
+/* host bar */
+.hbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.timer{font-family:var(--serif);font-size:30px;font-weight:700;min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
+.timer.over{color:var(--wax)}
+.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:0 0 16px}
+.steps button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 4px;font-size:13px;color:var(--muted)}
+.steps button b{display:block;font-family:var(--serif);font-size:18px;color:var(--ink)}
+.steps button.on{background:var(--ink);border-color:var(--ink);color:#cfd6e6}
+.steps button.on b{color:#fff}
+/* review choices */
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;text-align:right;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font-weight:500}
+.opt i{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:14px;color:#fff}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:#F1F3F8}
+.opt[aria-pressed="true"] i{background:var(--ink);border-color:var(--ink)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(150px,240px) 1fr 42px;gap:12px;align-items:center}
+.bar .t{font-weight:600;font-size:16px}
+.bar .tr{height:18px;background:#EFE9DC;border-radius:999px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--ink2);border-radius:999px;transition:width .6s ease}
+.bar.hot .t{color:var(--wax)} .bar.hot .tr i{background:var(--wax)}
+.bar .n{font-family:var(--serif);font-size:22px;font-weight:700;text-align:center}
+.hook{border-radius:16px;background:#FBEDEC;border:1.5px solid #F0C9C6;padding:14px 18px;margin-top:14px}
+.hook b{color:var(--wax)}
+/* overview + present */
+.goal{font-family:var(--serif);font-size:24px;line-height:1.6}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:relative;margin-top:6px}
+.tl{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.tl .n{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;margin:0 auto 8px;font-family:var(--serif);font-weight:700}
+.tl.w .n{background:var(--wax)} .tl.g .n{background:var(--gold);color:#241B05}
+.tl b{display:block;font-size:16px} .tl small{color:var(--muted);font-size:14px;display:block;line-height:1.5;margin-top:4px}
+.qs{display:grid;gap:10px}
+.q{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px 14px;border-inline-start:6px solid var(--line)}
+.q .k{font-family:var(--serif);font-weight:700;font-size:20px;flex:none}
+.stat{display:flex;gap:16px;align-items:center}
+.stat .big{font-family:var(--serif);font-size:54px;font-weight:700;color:var(--gold);line-height:1}
+/* letter */
+.letter{position:relative;background:#FFFDF7;border:1px solid var(--line);border-radius:6px;padding:26px 22px 22px;margin:0 0 14px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 33px,#EFE7D6 33px 34px);box-shadow:0 10px 30px rgba(20,33,61,.08)}
+.letter .to{font-family:var(--serif);font-size:22px;margin-bottom:6px}
+.letter .date{font-size:14px;color:var(--muted);margin-bottom:12px}
+.letter textarea,.letter input{background:rgba(255,255,255,.85)}
+.letter details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.letter summary{cursor:pointer;font-weight:600;color:var(--ink2)}
+.privacy{font-size:13px;color:var(--muted);margin-top:6px}
+/* envelope + seal */
+.env-wrap{display:grid;place-items:center;padding:8px 0 4px}
+.env{position:relative;width:260px;height:170px;margin:30px auto 8px}
+.env .body{position:absolute;inset:0;background:#EADFC8;border-radius:10px;box-shadow:0 12px 28px rgba(20,33,61,.15)}
+.env .paper{position:absolute;left:18px;right:18px;top:-36px;height:150px;background:#FFFDF7;border-radius:6px;border:1px solid var(--line);
+  animation:sink 1s .2s ease-in forwards}
+.env .paper::before{content:"";position:absolute;inset:18px 16px;background:repeating-linear-gradient(to bottom,#E7DDC9 0 3px,transparent 3px 16px)}
+.env .front{position:absolute;inset:0;border-radius:10px;overflow:hidden}
+.env .front::before{content:"";position:absolute;inset:0;background:linear-gradient(to top right,#E3D5B8 50%,transparent 50%) left/50% 100% no-repeat,linear-gradient(to top left,#E3D5B8 50%,transparent 50%) right/50% 100% no-repeat}
+.env .flap{position:absolute;left:0;right:0;top:0;height:100px;transform-origin:top;transform:rotateX(180deg);
+  animation:close .7s 1.1s ease-in-out forwards;z-index:3}
+.env .flap::before{content:"";position:absolute;inset:0;background:#D9C9A7;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:10px 10px 0 0}
+.env .wax{position:absolute;left:50%;top:78px;width:66px;height:66px;margin-left:-33px;z-index:4;transform:scale(0);animation:stamp .45s 1.8s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes sink{to{top:22px}}
+@keyframes close{to{transform:rotateX(0deg)}}
+@keyframes stamp{0%{transform:scale(1.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.sealed-msg{text-align:center}
+.sealed-msg h2{color:var(--wax)}
+.partner{border-radius:16px;background:var(--sage-l);border:1.5px solid #BFDCCD;padding:14px 16px;margin-top:12px}
+.partner .lab{font-size:14px;font-weight:700;color:var(--sage)}
+.partner .c{font-family:var(--serif);font-size:20px;line-height:1.6}
+/* walls */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.col h3{margin-bottom:8px}
+.note{background:#fff;border-radius:14px;padding:12px 14px;margin:0 0 10px;border-inline-start:5px solid var(--line);box-shadow:0 3px 12px rgba(20,33,61,.05);font-size:16px;line-height:1.65}
+.note small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.note.spot{box-shadow:0 0 0 3px var(--gold);transform:scale(1.02)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;color:#fff}
+.verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.verdict button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 8px;font-weight:600;font-size:15px}
+.verdict button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.capsule{text-align:center;padding:30px 20px}
+.capsule .ret{font-family:var(--serif);font-size:30px;color:var(--gold)}
+.qr{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.qr .box{background:#fff;padding:10px;border-radius:12px}
+.link{font-family:monospace;direction:ltr;text-align:left;font-size:15px;background:#F1ECE0;border-radius:8px;padding:6px 10px;word-break:break-all}
+.lock{max-width:380px;margin:60px auto}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;z-index:20}
+.offline{background:#FBEDEC;color:var(--wax);border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:10px;text-align:center}
+@media (max-width:820px){.cols{grid-template-columns:1fr}.timeline{grid-template-columns:1fr 1fr}.bar{grid-template-columns:1fr 1fr 34px}}
+@media (prefers-reduced-motion:reduce){.env .paper,.env .flap,.env .wax{animation-duration:.01s;animation-delay:0s}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+"use strict";
+const CFG = { url: "https://batmenueuppukifjdjoz.supabase.co", key: "sb_publishable_wGKA4L-pU1IkfV6AIv2T6Q_y0569DMq" };
+
+/* ============ المحتوى ============ */
+const STAGES = [
+  { k: "lobby",   t: "الانضمام",      l: "",  m: 0 },
+  { k: "review",  t: "المراجعة",      l: "R", m: 2 },
+  { k: "overview",t: "النظرة العامة", l: "O", m: 1 },
+  { k: "present", t: "العرض",         l: "P", m: 1 },
+  { k: "write",   t: "التمرين: الكتابة", r: "الكتابة", l: "E", m: 3 },
+  { k: "read",    t: "التمرين: القراءة", r: "القراءة", l: "E", m: 1 },
+  { k: "summary", t: "التلخيص",       l: "S", m: 2 },
+  { k: "close",   t: "الختام",        l: "",  m: 0 }
+];
+const GROUPS = {
+  a: { n: "أ", name: "الالتزام", color: "var(--a)", hex: "#2F7A5F",
+       q: "ما الالتزام الذي تتعهد به؟ ولماذا هو مهم لك ولمنظمتك؟" },
+  b: { n: "ب", name: "الشعور", color: "var(--b)", hex: "#B86A2A",
+       q: "ما شعورك في هذه اللحظة؟ ولماذا؟" },
+  c: { n: "ج", name: "العقبات", color: "var(--c)", hex: "#3B5FA0",
+       q: "ما العقبات التي قد تواجهها في الوفاء بالتزامك؟ وكيف ستتجاوزها؟" }
+};
+const REVIEW_Q = "ما الأساليب التي تستخدمها لاختتام جلساتك التدريبية؟ (اختر كل ما ينطبق)";
+const REVIEW_OPTS = ["تلخيص النقاط الرئيسية", "فتح باب الأسئلة", "استبانة تقييم الجلسة", "شكر المشاركين وتوزيع الشهادات", "نشاط تأملي ختامي", "التزام مكتوب بالتطبيق"];
+const HOT = 5; // «التزام مكتوب بالتطبيق»
+const GOAL = "في نهاية الجلسة، يكتب كلٌّ منا رسالة التزام لنفسه، ويقرر كيف يوظّف «رسالة المستقبل» لاختتام برامجه التدريبية.";
+const RESEARCH = "حين يكتب المتدرب التزامًا بإجراء محدد بعد التدريب، ثم يشاركه مع شخص آخر، تزداد احتمالية تطبيقه بصورة كبيرة.";
+const SUMMARY_Q = "هل سيُجدي نشاط «رسالة المستقبل» في البرامج التي تقدمها؟";
+const VERDICTS = ["نعم كما هو", "نعم بعد تعديل", "لا يناسب برامجي"];
+const RETURN_DAYS = 90;
+
+/* ============ الاتصال ============ */
+async function rpc(fn, body) {
+  const r = await fetch(CFG.url + "/rest/v1/rpc/" + fn, {
+    method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.key }, body: JSON.stringify(body || {})
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || "تعذّر الاتصال");
+  return j;
+}
+
+/* ============ الحالة ============ */
+const HOST = new URLSearchParams(location.search).has("host");
+let S = { now: Date.now(), state: { stage: 0, stageAt: 0, session: "" }, people: [], items: [] };
+let skew = 0, online = true, lastSig = "", pin = null, me = null, drafts = {}, spot = { a: 0, b: 0, c: 0 }, justSealed = false;
+const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+             set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+me = ls.get("rm-me"); pin = ls.get("rm-pin");
+
+function h(t, a, ...c) {
+  const e = document.createElement(t);
+  if (a) for (const k in a) {
+    const v = a[k]; if (v == null || v === false) continue;
+    if (k === "class") e.className = v; else if (k === "style") e.style.cssText = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  c.flat().forEach(x => { if (x == null || x === false) return; e.append(x instanceof Node ? x : document.createTextNode(String(x))); });
+  return e;
+}
+const svg = html => { const d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; };
+const SEAL = () => svg('<svg class="seal-ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3c4 3 7 1 10 4s2 7 5 9 7 1 8 5-2 7 0 10 6 5 4 9-6 3-7 7 1 7-3 9-7-1-10 2-4 7-8 7-6-4-9-4-7 4-10 2-1-7-4-9-8-1-9-5 3-6 1-9-6-6-4-10 6-3 7-7-1-7 3-9 7 1 10-2 5-7 9-7 5 4 8 4z" fill="#9E2A2B"/><circle cx="32" cy="32" r="17" fill="none" stroke="#E7B9B5" stroke-width="2"/><text x="32" y="39" text-anchor="middle" font-size="20" fill="#F7E3E1" font-family="Amiri,serif" font-weight="700">م</text></svg>');
+const stage = () => STAGES[S.state.stage] || STAGES[0];
+const items = kind => S.items.filter(i => i.kind === kind);
+const mine = kind => me && S.items.find(i => i.kind === kind && i.pid === me.pid);
+const gname = g => GROUPS[g].n + ". " + GROUPS[g].name;
+const pill = g => h("span", { class: "pill", style: "background:" + GROUPS[g].color }, "مجموعة " + gname(g));
+function toast(t) { const d = h("div", { class: "toast", role: "status" }, t); document.body.append(d); setTimeout(() => d.remove(), 2600); }
+function returnDate() {
+  const d = new Date(Date.now() + RETURN_DAYS * 864e5);
+  try { return d.toLocaleDateString("ar-SA-u-ca-gregory-nu-arab", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return d.toDateString(); }
+}
+function sealedLetters() { return items("letter").filter(l => l.data && l.data.sealed).sort((x, y) => x.ts - y.ts); }
+function partnerOf(pid) {
+  const L = sealedLetters(); if (L.length < 2) return null;
+  const i = L.findIndex(l => l.pid === pid); if (i < 0) return null;
+  return L[(i + 1) % L.length];
+}
+function rail() {
+  const cur = S.state.stage;
+  return h("div", { class: "rail" }, STAGES.map((s, i) => s.l ? h("span", { class: i === cur ? "on" : (i < cur ? "done" : "") }, h("b", null, s.l), s.r || s.t) : null));
+}
+
+/* ============ مكونات مشتركة ============ */
+function reviewBars() {
+  const R = items("review"), c = REVIEW_OPTS.map(() => 0);
+  R.forEach(r => (r.data.picks || []).forEach(i => { if (c[i] != null) c[i]++; }));
+  const max = Math.max(1, ...c);
+  return h("div", null,
+    h("div", { class: "bars" }, REVIEW_OPTS.map((o, i) => h("div", { class: "bar" + (i === HOT ? " hot" : "") },
+      h("div", { class: "t" }, o), h("div", { class: "tr" }, h("i", { style: "width:" + (c[i] / max * 100) + "%" })), h("div", { class: "n" }, c[i])))),
+    h("p", { class: "muted", style: "margin:12px 0 0" }, R.length + " مشارك أجاب"),
+    R.length ? h("div", { class: "hook" }, h("b", null, c[HOT] + " من " + R.length), (c[HOT] * 2 < R.length ? " فقط يختمون بالتزام مكتوب بالتطبيق." : " يختمون بالتزام مكتوب بالتطبيق."), " فماذا لو صار الختام بداية التطبيق، لا نهايته؟") : null);
+}
+function goalCard() {
+  return h("div", null,
+    h("div", { class: "card" }, h("p", { class: "muted", style: "margin:0 0 4px" }, "الهدف"), h("p", { class: "goal", style: "margin:0" }, GOAL)),
+    h("div", { class: "card" }, h("p", { class: "muted", style: "margin:0 0 10px" }, "مسار الجلسة · عشر دقائق"),
+      h("div", { class: "timeline" }, [["R", "المراجعة", "كيف نختم اليوم؟"], ["P", "العرض", "رسالة المستقبل"], ["E", "التمرين", "نكتب ونختم"], ["S", "التلخيص", "هل تناسب برامجنا؟"]]
+        .map(([l, t, s]) => h("div", { class: "tl" }, h("div", { class: "n" }, l), h("b", null, t), h("small", null, s))))));
+}
+function presentCards() {
+  return h("div", null,
+    h("div", { class: "card dark" }, h("p", { class: "muted", style: "margin:0 0 4px" }, "لماذا رسالة المستقبل؟"),
+      h("p", { class: "goal", style: "margin:0;color:#F3EEE2" }, RESEARCH),
+      h("p", { class: "muted", style: "margin:8px 0 0;font-size:14px" }, "مقال «إنها الخاتمة»، مايكل ويلكينسون · كتيب تدريبات المشاركين")),
+    h("div", { class: "card" }, h("h3", { style: "margin-bottom:10px" }, "كيف يعمل النشاط؟"),
+      h("div", { class: "timeline" }, [
+        ["1", "اختر أداة", "أداة واحدة من البرنامج تلتزم بها 30 يومًا", ""],
+        ["2", "اكتب رسالتك", "خمس دقائق للإجابة عن سؤال أو أكثر", ""],
+        ["3", "شاركها واختمها", "مع شريك، ثم تُجمع الرسائل", "w"],
+        ["4", "تعود إليك", "بعد 3 إلى 4 أشهر، فتكتب ماذا فعلت", "g"]
+      ].map(([n, t, s, c]) => h("div", { class: "tl " + c }, h("div", { class: "n" }, n), h("b", null, t), h("small", null, s))))),
+    h("div", { class: "card" }, h("h3", { style: "margin-bottom:10px" }, "أسئلة الرسالة الثلاثة"),
+      h("div", { class: "qs" }, ["a", "b", "c"].map(g => h("div", { class: "q", style: "border-color:" + GROUPS[g].color },
+        h("span", { class: "k", style: "color:" + GROUPS[g].color }, GROUPS[g].n), h("span", null, GROUPS[g].q))))));
+}
+function groupWall(spotOn) {
+  const L = items("letter").filter(l => l.data && l.data.q);
+  return h("div", { class: "cols" }, ["a", "b", "c"].map(g => {
+    const list = L.filter(l => l.grp === g);
+    const si = list.length ? spot[g] % list.length : -1;
+    return h("div", { class: "col" },
+      h("h3", { style: "color:" + GROUPS[g].color }, gname(g) + " · " + list.length),
+      h("p", { class: "muted", style: "font-size:14px" }, GROUPS[g].q),
+      list.length ? list.map((l, i) => h("div", { class: "note" + (spotOn && i === si ? " spot" : ""), style: "border-color:" + GROUPS[g].hex },
+        l.data.q, h("small", null, l.name + (l.data.sealed ? " · ✉ مختومة" : "")))) : h("p", { class: "muted" }, "بانتظار الرسائل…"));
+  }));
+}
+function summaryBars() {
+  const R = items("summary"), c = VERDICTS.map(() => 0);
+  R.forEach(r => { if (c[r.data.v] != null) c[r.data.v]++; });
+  const max = Math.max(1, ...c);
+  return h("div", null,
+    h("div", { class: "bars" }, VERDICTS.map((o, i) => h("div", { class: "bar" },
+      h("div", { class: "t" }, o), h("div", { class: "tr" }, h("i", { style: "width:" + (c[i] / max * 100) + "%" })), h("div", { class: "n" }, c[i])))),
+    h("p", { class: "muted", style: "margin:12px 0 0" }, R.length + " مشارك أجاب"));
+}
+function adaptWall() {
+  const R = items("summary").filter(r => r.data.t);
+  return h("div", null, R.map(r => h("div", { class: "note", style: "border-color:var(--gold)" }, r.data.t, h("small", null, r.name + " · " + VERDICTS[r.data.v]))));
+}
+function capsule(count) {
+  return h("div", { class: "card capsule" }, SEAL(),
+    h("h1", { style: "margin-top:10px" }, "الرسائل المختومة: " + count),
+    h("p", { class: "muted" }, "تُفتح كبسولة رسائلنا وتعود إلى أصحابها في"),
+    h("p", { class: "ret" }, returnDate()),
+    h("p", { style: "margin-top:14px" }, "الختام الجيد لا يُنهي التدريب، بل يبدأ التطبيق."),
+    h("p", { class: "muted", style: "font-size:14px" }, "صُمّمت هذه الجلسة وفق نموذج ROPES: المراجعة، النظرة العامة، العرض، التمرين، التلخيص."));
+}
+
+/* ============ واجهة المتدرب ============ */
+function joinView() {
+  const inp = h("input", { placeholder: "اكتب اسمك", maxlength: "30", "aria-label": "الاسم" });
+  const err = h("p", { class: "err" });
+  const btn = h("button", { class: "btn full wax" }, "انضمام");
+  const go = async () => {
+    const name = inp.value.trim(); if (!name) { err.textContent = "اكتب اسمك أولًا"; return; }
+    btn.disabled = true; btn.textContent = "جارٍ الانضمام…";
+    const pid = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    try { const r = await rpc("rm_join", { p_pid: pid, p_name: name }); me = { pid, name, grp: r.grp, session: S.state.session }; ls.set("rm-me", me); await pull(); render(true); }
+    catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = "انضمام"; }
+  };
+  btn.addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  return [h("div", { class: "card", style: "text-align:center" }, SEAL(), h("h1", { style: "margin-top:8px" }, "رسالة المستقبل"),
+      h("p", { class: "muted" }, "ممارسة المهارات · شهادة التدريب وتيسير التعليم ATD")),
+    h("div", { class: "card" }, h("label", { class: "lb" }, "اسمك"), inp, err, h("div", { style: "height:10px" }), btn,
+      h("p", { class: "muted", style: "font-size:14px;margin:10px 0 0" }, "أبقِ أدوبي كونكت مفتوحًا للصوت."))];
+}
+function reviewPart() {
+  const my = mine("review"), picks = new Set((drafts.picks || (my && my.data.picks) || []));
+  const save = () => rpc("rm_put", { p_pid: me.pid, p_kind: "review", p_data: { picks: [...picks] } }).then(pull).catch(e => toast(e.message));
+  return [h("div", { class: "card" }, h("h2", { style: "font-size:22px;margin-bottom:12px" }, REVIEW_Q),
+    h("div", { class: "opts" }, REVIEW_OPTS.map((o, i) => h("button", { class: "opt", "aria-pressed": picks.has(i) ? "true" : "false",
+      onclick: () => { picks.has(i) ? picks.delete(i) : picks.add(i); drafts.picks = [...picks]; save(); render(true); } }, h("i", null, picks.has(i) ? "✓" : ""), o)))),
+    my ? h("p", { class: "ok", style: "text-align:center" }, "✓ وصلت إجابتك، ويمكنك التعديل") : null];
+}
+function letterPart() {
+  const g = me.grp, my = mine("letter");
+  if (my && my.data.sealed && !drafts.editing) return sealedPart(my);
+  const d = drafts.letter || (drafts.letter = { commit: "", q: "", a: {}, email: "" });
+  const field = (k, ph, rows) => { const t = h("textarea", { placeholder: ph, maxlength: "400", rows: rows || 3 }); t.value = k === "commit" || k === "q" ? d[k] : (d.a[k] || ""); t.addEventListener("input", () => { if (k === "commit" || k === "q") d[k] = t.value; else d.a[k] = t.value; }); return t; };
+  const others = ["a", "b", "c"].filter(x => x !== g);
+  const email = h("input", { type: "email", placeholder: "بريدك (اختياري)", maxlength: "120", dir: "ltr", style: "text-align:left" }); email.value = d.email; email.addEventListener("input", () => d.email = email.value);
+  const err = h("p", { class: "err" });
+  const btn = h("button", { class: "btn full wax", style: "margin-top:14px" }, "✉ اختم رسالتي");
+  btn.addEventListener("click", async () => {
+    if (!d.commit.trim() || !d.q.trim()) { err.textContent = "اكتب التزامك، وأجب عن سؤال مجموعتك."; return; }
+    btn.disabled = true; btn.textContent = "جارٍ الختم…";
+    const data = { commit: d.commit.trim(), q: d.q.trim(), sealed: true };
+    others.forEach(x => { if ((d.a[x] || "").trim()) data["a_" + x] = d.a[x].trim(); });
+    try { await rpc("rm_put", { p_pid: me.pid, p_kind: "letter", p_data: data, p_email: d.email.trim() }); drafts.editing = false; justSealed = true; await pull(); render(true); }
+    catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = "✉ اختم رسالتي"; }
+  });
+  return [h("div", { class: "card", style: "border-inline-start:6px solid " + GROUPS[g].color },
+      h("strong", null, "سؤال مجموعتك: " + gname(g)), h("p", { style: "margin:4px 0 0" }, GROUPS[g].q)),
+    h("div", { class: "letter" },
+      h("div", { class: "to" }, "إلى: أنا، بعد " + RETURN_DAYS + " يومًا"),
+      h("div", { class: "date" }, "تُفتح في " + returnDate()),
+      h("label", { class: "lb" }, "أداة واحدة من برنامج ATD سألتزم بها في الأيام الثلاثين القادمة:"),
+      field("commit", "مثال: أختم كل جلسة بسؤال تطبيقي واحد", 2),
+      h("label", { class: "lb", style: "color:" + GROUPS[g].color }, GROUPS[g].q),
+      field("q", "اكتب لنفسك بصدق…", 3),
+      h("details", null, h("summary", null, "أكمل رسالتك بالسؤالين الآخرين (اختياري)"),
+        others.map(x => [h("label", { class: "lb" }, GROUPS[x].q), field(x, "", 2)]),
+        h("label", { class: "lb" }, "لتصلك رسالتك بعد " + RETURN_DAYS + " يومًا:"), email,
+        h("p", { class: "privacy" }, "البريد لا يظهر لأحد غير المدرب، ويُستخدم لإرسال رسالتك إليك فقط.")),
+      err, btn)];
+}
+function sealedPart(my) {
+  const p = partnerOf(me.pid), anim = justSealed; justSealed = false;
+  return [h("div", { class: "card sealed-msg" },
+      anim ? h("div", { class: "env-wrap" }, svg('<div class="env"><div class="body"></div><div class="paper"></div><div class="front"></div><div class="flap"></div><svg class="wax" viewBox="0 0 64 64"><path d="M32 3c4 3 7 1 10 4s2 7 5 9 7 1 8 5-2 7 0 10 6 5 4 9-6 3-7 7 1 7-3 9-7-1-10 2-4 7-8 7-6-4-9-4-7 4-10 2-1-7-4-9-8-1-9-5 3-6 1-9-6-6-4-10 6-3 7-7-1-7 3-9 7 1 10-2 5-7 9-7 5 4 8 4z" fill="#9E2A2B"/><circle cx="32" cy="32" r="17" fill="none" stroke="#E7B9B5" stroke-width="2"/><text x="32" y="39" text-anchor="middle" font-size="20" fill="#F7E3E1" font-family="Amiri,serif" font-weight="700">م</text></svg></div>'))
+        : h("div", { class: "env-wrap" }, SEAL()),
+      h("h2", null, "خُتمت رسالتك"),
+      h("p", { class: "muted" }, "تعود إليك في " + returnDate() + (my.data.mail ? " على بريدك." : ".")),
+      h("div", { class: "note", style: "text-align:right;border-color:var(--wax)" }, h("small", { style: "margin:0 0 4px" }, "التزامك"), my.data.commit),
+      p ? h("div", { class: "partner", style: "text-align:right" }, h("div", { class: "lab" }, "شريك التزامك: " + p.name), h("div", { class: "c" }, "«" + p.data.commit + "»"),
+          h("p", { class: "muted", style: "font-size:14px;margin:6px 0 0" }, "شارك الأثر: اكتب له في دردشة أدوبي كلمة تشجيع على التزامه."))
+        : h("p", { class: "muted", style: "font-size:14px" }, "سيظهر شريك التزامك حين يختم زميل آخر رسالته."),
+      h("button", { class: "btn ghost", style: "margin-top:12px", onclick: () => { drafts.editing = true; const d = drafts.letter || (drafts.letter = { a: {}, email: "" }); d.commit = my.data.commit; d.q = my.data.q; render(true); } }, "تعديل الرسالة"))];
+}
+function summaryPart() {
+  const my = mine("summary"), v = drafts.v != null ? drafts.v : (my ? my.data.v : null);
+  const t = h("textarea", { placeholder: "كيف ستعدّله ليناسب برامجك؟ (سطر واحد)", maxlength: "220", rows: 2 }); t.value = drafts.t != null ? drafts.t : (my ? my.data.t || "" : ""); t.addEventListener("input", () => drafts.t = t.value);
+  return [h("div", { class: "card" }, h("h2", { style: "font-size:22px;margin-bottom:12px" }, SUMMARY_Q),
+    h("div", { class: "verdict" }, VERDICTS.map((o, i) => h("button", { "aria-pressed": v === i ? "true" : "false", onclick: () => { drafts.v = i; render(true); } }, o))),
+    h("label", { class: "lb" }, "لماذا؟ أو كيف تعدّله؟"), t,
+    h("button", { class: "btn full", style: "margin-top:12px", disabled: v == null ? "" : null, onclick: () => {
+      rpc("rm_put", { p_pid: me.pid, p_kind: "summary", p_data: { v: drafts.v != null ? drafts.v : v, t: (drafts.t != null ? drafts.t : t.value).trim() } }).then(() => { toast("✓ وصلت إجابتك"); return pull(); }).catch(e => toast(e.message));
+    } }, my ? "تحديث إجابتي" : "إرسال")),
+    my ? h("p", { class: "ok", style: "text-align:center" }, "✓ وصلت إجابتك") : null];
+}
+function partView() {
+  const st = stage().k, out = [];
+  out.push(h("div", { class: "top" }, h("div", { class: "brand" }, SEAL(), h("div", null, me.name, h("small", null, stage().t))), pill(me.grp)), rail());
+  if (st === "lobby") out.push(h("div", { class: "card" }, h("h2", null, "أهلًا " + me.name),
+    h("p", null, "انضممت إلى مجموعة " + gname(me.grp) + "."), h("p", { class: "muted", style: "margin:0" }, "انتظر حتى يبدأ الميسّر الجلسة.")));
+  if (st === "review") out.push(...reviewPart());
+  if (st === "overview") out.push(goalCard());
+  if (st === "present") out.push(presentCards());
+  if (st === "write") out.push(...letterPart());
+  if (st === "read") { const my = mine("letter"); out.push(my && my.data.sealed ? sealedPart(my)[0] : h("div", { class: "card" }, h("p", { style: "margin:0" }, "لم تختم رسالتك بعد. يمكنك ختمها الآن."), ...letterPart())); out.push(h("div", { class: "card" }, h("h3", null, "ماذا كتبت المجموعات؟")), groupWall(false)); }
+  if (st === "summary") out.push(...summaryPart());
+  if (st === "close") out.push(capsule(sealedLetters().length));
+  return out;
+}
+
+/* ============ واجهة المدرب ============ */
+function lockView() {
+  const inp = h("input", { inputmode: "numeric", placeholder: "رمز الميسّر", maxlength: "8", "aria-label": "رمز الميسّر" }), err = h("p", { class: "err" });
+  const go = async () => { try { await rpc("rm_admin", { p_pin: inp.value.trim(), p_action: "check" }); pin = inp.value.trim(); ls.set("rm-pin", pin); render(true); } catch (e) { err.textContent = "الرمز غير صحيح أو تعذّر الاتصال."; } };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  return [h("div", { class: "card lock" }, SEAL(), h("h2", { style: "margin:8px 0" }, "شاشة الميسّر"), inp, err, h("button", { class: "btn full", onclick: go }, "دخول"))];
+}
+async function admin(action, arg) {
+  try { const r = await rpc("rm_admin", { p_pin: pin, p_action: action, p_arg: arg || {} }); if (action !== "export") { S = r; skew = r.now - Date.now(); render(true); } return r; }
+  catch (e) { toast(e.message); if (/رمز/.test(e.message)) { pin = null; ls.set("rm-pin", null); render(true); } }
+}
+const goStage = i => { if (i >= 0 && i < STAGES.length) admin("stage", { stage: i }); };
+async function exportCSV() {
+  const r = await admin("export"); if (!r) return;
+  const esc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = [["الاسم", "المجموعة", "الالتزام", "إجابة سؤال المجموعة", "الالتزام وأهميته", "الشعور", "العقبات", "البريد"]];
+  r.forEach(x => { const d = x.data || {}; rows.push([x.name, gname(x.grp), d.commit, d.q, d.a_a, d.a_b, d.a_c, x.email]); });
+  const blob = new Blob(["﻿" + rows.map(r => r.map(esc).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = h("a", { href: URL.createObjectURL(blob), download: "رسائل-المستقبل.csv" }); document.body.append(a); a.click(); a.remove();
+}
+const joinURL = () => location.origin + location.pathname;
+function hostView() {
+  const st = stage().k, ps = S.people, out = [];
+  out.push(h("div", { class: "top" },
+    h("div", { class: "brand" }, SEAL(), h("div", null, "رسالة المستقبل", h("small", null, "شاشة الميسّر · " + ps.length + " مشارك"))),
+    h("div", { class: "hbar" }, h("div", { class: "timer", id: "timer" }),
+      h("button", { class: "btn ghost", onclick: () => goStage(S.state.stage - 1) }, "السابق"),
+      h("button", { class: "btn", onclick: () => goStage(S.state.stage + 1) }, "التالي"))));
+  out.push(h("div", { class: "steps" }, STAGES.map((s, i) => h("button", { class: i === S.state.stage ? "on" : "", onclick: () => goStage(i) }, h("b", null, s.l || "·"), s.t))));
+  if (st === "lobby") {
+    const box = h("div", { class: "box" });
+    out.push(h("div", { class: "card qr" }, box, h("div", { style: "flex:1;min-width:240px" }, h("h1", null, "افتحوا الرابط من الجوال"),
+      h("p", { class: "muted" }, "وأبقوا أدوبي كونكت مفتوحًا للصوت"), h("p", { class: "link" }, joinURL()),
+      h("button", { class: "btn ghost", style: "margin-top:8px", onclick: () => { navigator.clipboard && navigator.clipboard.writeText("رسالة المستقبل · افتح الرابط وانضم: " + joinURL()).then(() => toast("نُسخ الرابط")); } }, "انسخ رسالة الدعوة"))),
+      h("div", { class: "card" }, h("h2", null, "المنضمون (" + ps.length + ")"), h("div", { class: "chips", style: "margin-top:10px" }, ps.map(p => h("span", { class: "chip", style: "background:" + GROUPS[p.grp].color }, p.name)))),
+      h("div", { style: "text-align:center" }, h("button", { class: "btn ghost", onclick: () => { if (confirm("مسح كل البيانات وبدء جلسة جديدة؟")) admin("new"); } }, "جلسة جديدة")));
+    setTimeout(() => { if (window.QRCode) new QRCode(box, { text: joinURL(), width: 170, height: 170 }); }, 0);
+  }
+  if (st === "review") out.push(h("div", { class: "card" }, h("h2", { style: "margin-bottom:14px" }, REVIEW_Q), reviewBars()));
+  if (st === "overview") out.push(goalCard());
+  if (st === "present") out.push(presentCards());
+  if (st === "write") {
+    const n = sealedLetters().length;
+    out.push(h("div", { class: "card dark stat" }, h("div", { class: "big" }, n + "/" + ps.length), h("div", null, h("h2", { style: "color:#F3EEE2" }, "رسالة مختومة"), h("p", { class: "muted", style: "margin:0" }, "كل مجموعة تجيب عن سؤال واحد من أسئلة الرسالة، ويكتب الجميع التزامهم."))), groupWall(false));
+  }
+  if (st === "read") {
+    out.push(h("div", { class: "card", style: "display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap" },
+      h("h2", null, "نقرأ رسالة من كل مجموعة"),
+      h("div", { class: "hbar" }, ["a", "b", "c"].map(g => h("button", { class: "btn ghost", style: "border-color:" + GROUPS[g].hex, onclick: () => { spot[g]++; render(true); } }, "التالية " + GROUPS[g].n)))), groupWall(true));
+  }
+  if (st === "summary") out.push(h("div", { class: "cols", style: "grid-template-columns:1fr 1fr" },
+    h("div", { class: "card" }, h("h2", { style: "margin-bottom:14px" }, SUMMARY_Q), summaryBars()),
+    h("div", { class: "card" }, h("h2", { style: "margin-bottom:10px" }, "كيف نعدّله؟"), adaptWall())));
+  if (st === "close") out.push(capsule(sealedLetters().length), h("div", { style: "text-align:center" }, h("button", { class: "btn gold", onclick: exportCSV }, "تنزيل الرسائل (CSV) لإرسالها بعد " + RETURN_DAYS + " يومًا")));
+  return out;
+}
+
+/* ============ الرسم والمزامنة ============ */
+// ما تعتمد عليه الشاشة الحالية فقط، حتى لا تُعاد رسم شاشة المتدرب بلا داعٍ أثناء كتابته
+function viewData() {
+  if (HOST || !me) return [S.people, S.items];
+  const st = stage().k, my = k => mine(k) || null;
+  if (st === "lobby") return [S.people.length];
+  if (st === "review") return [my("review")];
+  if (st === "write") { const l = my("letter"); return [l, l && l.data.sealed ? partnerOf(me.pid) : null]; }
+  if (st === "read") return [items("letter")];
+  if (st === "summary") return [my("summary")];
+  if (st === "close") return [sealedLetters().length];
+  return [];
+}
+function render(force) {
+  const sig = JSON.stringify([S.state, online, !!pin, me && me.pid, viewData()]);
+  if (!force && sig === lastSig) return;
+  const ae = document.activeElement;
+  if (!force && ae && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT")) { lastSig = ""; return; } // لا نقاطع الكتابة
+  lastSig = sig;
+  document.body.classList.toggle("host", HOST);
+  const app = document.getElementById("app");
+  const off = online ? null : h("div", { class: "offline" }, "انقطع الاتصال، نحاول مجددًا…");
+  let view;
+  if (HOST) view = pin ? hostView() : lockView();
+  else view = me ? partView() : joinView();
+  const openD = document.querySelector(".letter details[open]") != null;
+  app.replaceChildren(...[off, ...view].filter(Boolean));
+  if (openD) { const d = document.querySelector(".letter details"); if (d) d.open = true; }
+}
+async function pull() {
+  try {
+    const r = await rpc("rm_get"); S = r; skew = r.now - Date.now(); online = true;
+    if (me && (!S.people.find(p => p.pid === me.pid))) { me = null; ls.set("rm-me", null); drafts = {}; }
+    if (S.state.stage !== pull.lastStage) { pull.lastStage = S.state.stage; drafts.picks = null; render(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  } catch (e) { online = false; }
+  render();
+}
+setInterval(pull, 1500);
+setInterval(() => {
+  const el = document.getElementById("timer"); if (!el) return;
+  const m = stage().m; if (!m) { el.textContent = ""; return; }
+  const left = Math.round(m * 60 - (Date.now() + skew - S.state.stageAt) / 1000), a = Math.abs(left);
+  el.textContent = (left < 0 ? "-" : "") + Math.floor(a / 60) + ":" + String(a % 60).padStart(2, "0");
+  el.className = "timer" + (left < 0 ? " over" : "");
+}, 500);
+render(true); pull();
+</script>
+</body>
+</html>
