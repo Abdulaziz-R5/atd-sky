@@ -67,7 +67,7 @@ const nebB = sprite(glowTex([70, 90, 140], .9), 700, .08); nebB.position.z = -30
 
 /* ===== الحالة ===== */
 const stars = {}, points = {}, labels = $('#labels'); let phase = 'entry', reading = false, endT = 0;
-const gold = SKY.GOLD, silver = SKY.SILVER, twinTex = glowTex(silver, .4), pointTex = glowTex(gold, .4);
+const gold = SKY.GOLD, silver = SKY.SILVER, twinTex = tex((g, n) => SKY.drawStar(g, n / 2, n / 2, { twin: true, size: n / 12, seed: 3 }, 0)), pointTex = glowTex(gold, .4);
 const starTex = d => tex((g, n) => SKY.drawStar(g, n / 2, n / 2, { color: d.color, crown: d.crown, flare: d.flare, seed: d.seed, size: n / 16, alpha: 1 }, 0), 512);
 function spot(seed) { // موضع ثابت من بصمة النجم، بلا تداخل
   const r = SKY.rand(seed); for (let k = 0; k < 40; k++) { const x = (r() - .5) * 150, y = (r() - .5) * 72; if (Object.values(stars).every(s => Math.hypot(s.pos.x - x, s.pos.y - y) > 22)) return new THREE.Vector3(x, y, 0); }
@@ -215,7 +215,7 @@ function loop(now) {
     const tb = ease((e - 4000) / 1500), R = (6 + Math.min(4, d.gap) * 5) * tb, an = t * .5 + d.seed;
     const wob = 1 + (d.gap < 1 ? .6 : 0); // النجم الرئيسي يتمايل قليلًا
     s.twin.position.set(Math.cos(an) * R, Math.sin(an) * R * .5, 0); s.core.position.set(-Math.cos(an) * wob * tb, -Math.sin(an) * wob * .5 * tb, 0);
-    s.twin.scale.setScalar(5 * tb * (reading ? 1.4 : 1)); s.twin.material.opacity = tb;
+    s.twin.scale.setScalar(9 * tb * (reading ? 1.4 : 1)); s.twin.material.opacity = tb;
     const [x, y] = toScreen(s.pos); s.lbl.style.right = x + 'px'; s.lbl.style.top = y + s.size * 1.2 * innerHeight / 115 * .3 + 'px';
   });
   if (opening) { const e = now - opening.t0, o = opening;

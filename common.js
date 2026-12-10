@@ -72,7 +72,7 @@ SKY.drawStar = (ctx, x, y, p, t = 0) => {
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y);
   const breathe = 1 + Math.sin(t * 1.3 + r() * 6) * .04;
   if (!p.twin && SKY.hasImgs(p)) {
-    const d = s * 5 * breathe; ctx.globalAlpha = a;
+    const d = s * 11 * breathe; ctx.globalAlpha = a;
     ['flare', 'crown', 'core'].forEach((k, i) => ctx.drawImage(SKY.IMG[k + (Math.round([p.flare, p.crown, p.color][i]) + 1)], -d / 2, -d / 2, d, d));
     ctx.restore(); return;
   }
