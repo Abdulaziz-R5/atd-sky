@@ -382,6 +382,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 /* استئناف تلقائي */
 if (S.name) SKY.wakeLock();
 go(S.step === 'launch' && !S.launched ? 'wait' : S.step);
+SKY.isClosed(SID).then(c => c && S.step === 'join' && SKY.closedScreen('شكرًا لكل من شارك في سماء القاعة 🌙<br>نلتقي في السماء القادمة.'));
 </script>
 </body>
 </html>
