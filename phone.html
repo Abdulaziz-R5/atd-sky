@@ -382,7 +382,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 /* استئناف تلقائي */
 if (S.name) SKY.wakeLock();
 go(S.step === 'launch' && !S.launched ? 'wait' : S.step);
-SKY.isClosed(SID).then(c => c && ['join', 'after'].includes(S.step) && SKY.closedScreen('انتهى وقت النشاط الساعة ١٠ مساءً، وكان ممتعًا للغاية بمشاركتكم.<br>شكرًا على تجاوبكم الجميل في نشاطنا الافتتاحي «سماء القاعة».<br>كل نجم أضاء معنا الليلة صنع جزءًا من هذه السماء ✨<br>نلتقي قريبًا.. تحت سماء أوسع.', 'assets/final-' + SID + '.png'));
+SKY.isClosed(SID).then(c => c && ['join', 'after'].includes(S.step) && SKY.closedScreen('انتهى وقت النشاط الساعة ١٠ مساءً، وكان ممتعًا للغاية بمشاركتكم.<br>شكرًا على تجاوبكم الجميل في نشاطنا الافتتاحي «سماء القاعة».<br>كل نجم أضاء معنا الليلة صنع جزءًا من هذه السماء ✨<br>نلتقي قريبًا.. تحت سماء أوسع.', 'assets/final.jpg'));
 </script>
 </body>
 </html>
