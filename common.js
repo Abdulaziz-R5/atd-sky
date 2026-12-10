@@ -142,7 +142,7 @@ SKY.db = {
 SKY.setCurrent = code => SKY.db.put('current_sky', { k: 'main', session: code, updated_at: new Date().toISOString() }, 'k');
 SKY.getCurrent = async () => { if (!SKY.online()) return null; try { const { data } = await SKY.sb().from('current_sky').select('session').eq('k', 'main').maybeSingle(); return data?.session || null; } catch (e) { return null; } };
 SKY.isClosed = async code => { if (!SKY.online()) return false; try { const { data } = await SKY.sb().from('closed_sky').select('session').eq('session', code).maybeSingle(); return !!data; } catch (e) { return false; } };
-SKY.closedScreen = (msg) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-family:inherit;color:#ece8df'; d.innerHTML = '<div style="font-size:30px;font-weight:700;color:#f0c878">انتهت التجربة</div><div style="font-size:20px;line-height:1.8;color:#b9b4aa">' + msg + '</div>'; document.body.appendChild(d); };
+SKY.closedScreen = (msg) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-family:inherit;color:#ece8df'; d.innerHTML = '<div style="font-size:46px">🌙</div><div style="font-size:30px;font-weight:700;color:#f0c878">شكرًا من القلب</div><div style="font-size:20px;line-height:1.8;color:#b9b4aa">' + msg + '</div>'; document.body.appendChild(d); };
 SKY.TRAINEE_URL = () => new URL('s/', location.href.replace(/[^/]*$/, '')).href;
 
 /* ===== الحفظ والاستئناف ===== */
