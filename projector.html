@@ -23,7 +23,7 @@ canvas{display:block}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<canvas id="real" style="position:fixed;inset:0;z-index:2;width:100%;height:100%;opacity:0;transition:opacity 4s;pointer-events:none"></canvas><div id="black"></div><div id="cap"></div><div id="labels"></div><div id="code"></div>
+<canvas id="real" style="position:fixed;inset:0;z-index:2;width:100%;height:100%;opacity:0;transition:opacity 4s;pointer-events:none"></canvas><div id="black"></div><div id="flash" style="position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(255,236,200,.95),rgba(240,200,120,.35) 25%,transparent 60%)"></div><div id="cap"></div><div id="labels"></div><div id="code"></div>
 <div id="start"><button id="go">ابدأ العرض</button><small>اسحب هذه النافذة لشاشة البروجيكتور أولًا ثم اضغط</small><small id="net"></small></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="common.js"></script>
@@ -62,11 +62,15 @@ const layers = [];
 });
 /* السديم المتنفس */
 const nebTex = glowTex([150, 115, 85], .9), neb = [];
-[[0, 0, 520, .18], [-160, 60, 380, .1], [180, -70, 420, .08]].forEach(([x, y, s, o], i) => { const m = sprite(nebTex, s, o); m.position.set(x, y, -500 + i * 40); layers[2].add(m); neb.push([m, o]); });
+[[0, 0, 520, .09], [-160, 60, 380, .06], [180, -70, 420, .05]].forEach(([x, y, s, o], i) => { const m = sprite(nebTex, s, o); m.position.set(x, y, -500 + i * 40); layers[2].add(m); neb.push([m, o]); });
 const nebB = sprite(glowTex([70, 90, 140], .9), 700, .08); nebB.position.z = -300; layers[3].add(nebB);
+[[[90, 150, 165], -220, 90, 360, .05], [[165, 85, 120], 230, 70, 330, .045], [[210, 150, 80], 60, -110, 300, .04], [[110, 90, 170], -260, -80, 320, .04]].forEach(([c, x, y, sz, o], i) => { const m = sprite(glowTex(c, .9), sz, o); m.position.set(x, y, -380 + i * 25); scene.add(m); neb.push([m, o]); });
+const dustPts = (() => { const r = SKY.rand(77), pos = []; for (let i = 0; i < 700; i++) pos.push((r() - .5) * 260, (r() - .5) * 150, (r() - .5) * 60 - 20);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.6, color: 0xf0c878, map: glowTex([255, 255, 255]), opacity: .6, sizeAttenuation: false, ...ADD })); scene.add(p); return p; })();
 
 /* ===== الحالة ===== */
 const stars = {}, points = {}, labels = $('#labels'); let phase = 'entry', reading = false, endT = 0;
+const haloTex = glowTex([240, 190, 110], .6), ringTex = tex((g, n) => { g.strokeStyle = 'rgba(255,230,190,.9)'; g.lineWidth = n * .012; g.shadowColor = 'rgba(240,200,120,1)'; g.shadowBlur = n * .03; g.beginPath(); g.arc(n / 2, n / 2, n * .45, 0, 7); g.stroke(); }, 512);
 const gold = SKY.GOLD, silver = SKY.SILVER, twinTex = tex((g, n) => SKY.drawStar(g, n / 2, n / 2, { twin: true, size: n / 12, seed: 3 }, 0)), pointTex = glowTex(gold, .4);
 const starTex = d => tex((g, n) => SKY.drawStar(g, n / 2, n / 2, { color: d.color, crown: d.crown, flare: d.flare, seed: d.seed, size: n / 16, alpha: 1 }, 0), 512);
 function spot(seed) { // موضع ثابت من بصمة النجم، بلا تداخل
@@ -92,19 +96,30 @@ function makeStar(d, animate) {
   const p = points[d.pid]; if (p) { scene.remove(p.m); p.l.remove(); delete points[d.pid]; }
   const pos = spot(d.seed), core = sprite(starTex(d), 0), twin = sprite(twinTex, 0), grp = new THREE.Group();
   grp.position.copy(pos); grp.add(core, twin); scene.add(grp);
-  const s = stars[d.pid] = { d, pos, grp, core, twin, t0: animate ? performance.now() : -1e6, glow: 0, size: 26 + d.flare * 3 };
+  const halo = sprite(haloTex, 0); grp.add(halo); grp.children.unshift(grp.children.pop());
+  const s = stars[d.pid] = { d, pos, grp, core, twin, halo, t0: animate ? performance.now() : -1e6, glow: 0, size: 46 + d.flare * 5, order: Object.keys(stars).length };
   s.lbl = label('أنا معلّم ' + d.phrase); if (!animate) s.lbl.classList.remove('on');
   if (animate) {
     const met = sprite(meteorTex, 1); met.material.rotation = Math.atan2(pos.y - 70, pos.x + 120); scene.add(met); s.met = met;
     const bur = sprite(burstTex, 0); bur.position.copy(pos); scene.add(bur); s.bur = bur;
-    setTimeout(() => s.lbl.classList.remove('on'), 7000);
+    s.lbl.classList.remove('on'); setTimeout(() => s.lbl.classList.add('on'), 7000);
+    setTimeout(() => caption('أنا معلّم ' + d.phrase, 5200), 2600);
+    const r1 = sprite(ringTex, 0), r2 = sprite(ringTex, 0); r1.position.copy(pos); r2.position.copy(pos); r2.material.color.set(0xcdd7e8); scene.add(r1, r2); s.rings = [r1, r2];
+    setTimeout(() => { const [fx, fy] = toScreen(pos), f = $('#flash'); f.style.setProperty('--fx', (innerWidth - fx) + 'px'); f.style.setProperty('--fy', fy + 'px');
+      f.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 1600, easing: 'ease-out' }); }, 1450);
+    focusOn = { pos, t0: performance.now() };
     SKY.sound.birth(d);
   }
   threads();
 }
 const threadsGrp = new THREE.Group(); scene.add(threadsGrp);
-function threads() { // خيط ذهبي-فضي للزميل المختار، معلّق إن لم يُطلق
+function threads() { // خيط ذهبي-فضي للزميل المختار، معلّق إن لم يُطلق + خطوط كوكبة القاعة
   threadsGrp.clear();
+  const ord = Object.values(stars).sort((a, b) => a.order - b.order);
+  for (let i = 1; i < ord.length; i++) { // كل نجم يتصل بأقرب نجم سبقه
+    const a = ord[i].pos, b = ord.slice(0, i).reduce((m, s) => s.pos.distanceTo(a) < m.distanceTo(a) ? s.pos : m, ord[0].pos);
+    threadsGrp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: 0xf0c878, opacity: .16, ...ADD })));
+  }
   Object.values(stars).forEach(s => {
     if (!s.d.choice) return; const to = stars[s.d.choice], a = s.pos;
     const b = to ? to.pos : a.clone().add(new THREE.Vector3(Math.cos(s.d.seed) * 14, Math.sin(s.d.seed) * 8, 0));
@@ -114,7 +129,7 @@ function threads() { // خيط ذهبي-فضي للزميل المختار، م�
 }
 
 /* ===== الافتتاح: ثلاث مراحل الولادة ===== */
-let opening = null;
+let opening = null, focusOn = null;
 function runOpening() {
   const g = new THREE.Group(), cloud = sprite(nebTex, 120, .5), proto = sprite(glowTex([255, 170, 120]), 0), st = sprite(starTex({ color: 2, crown: 2, flare: 3, seed: 7 }), 0), tw = sprite(twinTex, 0);
   g.add(cloud, proto, st, tw); scene.add(g); opening = { g, cloud, proto, st, tw, t0: performance.now() };
@@ -197,9 +212,13 @@ window.__real = realSky;
 const ease = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
 function loop(now) {
   const t = now / 1000;
-  cam.position.x = Math.sin(t * .05) * 6; cam.position.y = Math.cos(t * .04) * 3;
+  let fx = 0, fy = 0, fz = 0;
+  if (focusOn && !endT) { const e = now - focusOn.t0, k = e < 2500 ? ease(e / 2500) : e < 6500 ? 1 : 1 - ease((e - 6500) / 2500); fx = focusOn.pos.x * .55 * k; fy = focusOn.pos.y * .55 * k; fz = -25 * k; if (e > 9000) focusOn = null; }
+  cam.position.x = Math.sin(t * .05) * 6 + fx; cam.position.y = Math.cos(t * .04) * 3 + fy; cam.position.z = 100 + fz;
   if (endT) cam.position.z = 100 + ease((now - endT) / 9000) * 900; // ابتعاد الكاميرا
-  cam.lookAt(0, 0, -200);
+  cam.lookAt(fx * .9, fy * .9, -200);
+  layers.forEach((l, i) => l.rotation.z = Math.sin(t * .01 + i) * .02 * (i + 1));
+  dustPts.material.opacity = .3 + .15 * Math.sin(t * .7); dustPts.rotation.z = t * .004;
   neb.forEach(([m, o], i) => m.material.opacity = o * (.8 + .2 * Math.sin(t * .5 + i)));
   Object.values(points).forEach(p => { const k = p.k || 0; p.m.material.opacity = .5 + .4 * Math.sin(t * 2 + p.born) * (k > 0 ? 1 : .3); p.m.scale.setScalar(3 + k * 5);
     const [x, y] = toScreen(p.m.position); p.l.style.right = x + 'px'; p.l.style.top = y + 16 + 'px'; });
@@ -207,8 +226,10 @@ function loop(now) {
     const e = now - s.t0, d = s.d;
     // شهاب (0–1.5ث) ثم انفجار (1.5–2.7ث) ثم النجم ثم التوأم (4–5.5ث)
     if (s.met) { const k = ease(e / 1500); s.met.position.set(SKY.lerp(-120, s.pos.x, k), SKY.lerp(70, s.pos.y, k), 0); s.met.scale.set(30 * (1 - k * .5), 30, 1); s.met.material.opacity = 1 - k * k; if (e > 1500) { scene.remove(s.met); s.met = null; } }
-    if (s.bur) { const k = (e - 1500) / 1200; s.bur.scale.setScalar(Math.max(0, k) * 70); s.bur.material.opacity = k < 0 ? 0 : 1 - k; if (k > 1) { scene.remove(s.bur); s.bur = null; } }
-    const born = ease((e - 1600) / 1500), glow = s.glow ? Math.max(0, 1 - (now - s.glow) / 1800) : 0;
+    if (s.rings) { s.rings.forEach((r, i) => { const k = (e - 1550 - i * 250) / 2600; r.scale.setScalar(Math.max(0, ease(k)) * (110 + i * 45)); r.material.opacity = k < 0 ? 0 : (1 - k) * .45; }); if (e > 4500) { s.rings.forEach(r => scene.remove(r)); s.rings = null; } }
+    if (s.bur) { const k = (e - 1500) / 1200; s.bur.scale.setScalar(Math.max(0, k) * 80); s.bur.material.opacity = k < 0 ? 0 : 1 - k; if (k > 1) { scene.remove(s.bur); s.bur = null; } }
+    const born0 = ease((e - 1600) / 1500), born = born0, glow = s.glow ? Math.max(0, 1 - (now - s.glow) / 1800) : 0;
+    s.halo.scale.setScalar(s.size * 1.5 * born * (1 + Math.sin(t * .9 + d.seed) * .08 + glow)); s.halo.material.opacity = born * (.1 + .04 * Math.sin(t * .9 + d.seed));
     const focus = reading && s.focus ? 1 + .25 * Math.sin(t * 3) : 1;
     s.core.scale.setScalar(s.size * born * (1 + Math.sin(t * 1.3 + d.seed) * .04 + glow * .8) * focus);
     s.core.material.opacity = born * (reading && !s.focus ? .55 : 1);
