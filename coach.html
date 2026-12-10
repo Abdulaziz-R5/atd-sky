@@ -40,7 +40,7 @@ input{font:inherit;font-size:18px;background:#0f1115;border:1px solid var(--line
 <section class="card">
   <h2>اللحظات</h2>
   <div class="row" id="phases"></div>
-  <div class="row" style="margin-top:10px"><button id="lock">قفل الدخول</button><button id="emerg" class="warn">وضع الطوارئ</button></div>
+  <div class="row" style="margin-top:10px"><button id="lock">قفل الدخول</button><button id="emerg" class="warn">وضع الطوارئ</button><button id="auto">تجربة عن بُعد: إطلاق ذاتي</button></div>
 </section>
 <section class="card" id="launchCard">
   <h2>الإطلاق بالدور <span class="st" id="timer"></span></h2>
@@ -78,7 +78,7 @@ function connect() {
     .on('ready', d => { const p = st.roster[d.pid]; if (p) p.ready = true; st.answers[d.anon] = { a: d.answers, perfect: d.perfect }; save(); render(); readSky(); })
     .on('launch', d => { const p = st.roster[d.pid]; if (p) p.launched = true; if (d.perfect) alertPerfect(); save(); render(); });
 }
-const roster = () => bus.send('roster', { list: Object.entries(st.roster).map(([pid, p]) => ({ pid, name: p.name })), locked: st.locked });
+const roster = () => bus.send('roster', { list: Object.entries(st.roster).map(([pid, p]) => ({ pid, name: p.name })), locked: st.locked, auto: !!st.auto });
 
 /* ===== الإعداد ===== */
 function setup() {
@@ -98,6 +98,7 @@ $('#phases').innerHTML = PH.map(([k, l]) => `<button data-p="${k}">${l}</button>
 $('#phases').onclick = e => { const p = e.target.dataset.p; if (!p) return; st.phase = p; save(); render();
   if (p === 'final') bus.send('final'); else bus.send('phase', { p });
   if (p === 'journey') { st.locked = true; roster(); render(); } };
+$('#auto').onclick = () => { st.auto = !st.auto; save(); roster(); render(); };
 $('#lock').onclick = () => { st.locked = !st.locked; save(); bus.send('lock', { locked: st.locked }); render(); };
 
 /* ===== الإطلاق بالدور: ٨ث لكل نجم، آخر ٣ بـ٥ث ===== */
@@ -124,6 +125,7 @@ function render() {
   const R = Object.entries(st.roster); $('#count').textContent = `${R.length} · جاهز ${R.filter(([, p]) => p.ready).length} · أُطلق ${R.filter(([, p]) => p.launched).length}`;
   $('#roster').innerHTML = R.map(([pid, p]) => `<div class="who"><div>${esc(p.name)} <span class="tag ${p.launched ? 'done' : p.ready ? 'ok' : ''}">${p.launched ? 'أُطلق' : p.ready ? 'جاهز' : Date.now() - (p.seen || 0) > 60000 ? 'منقطع؟' : ''}</span></div>
     <div class="row"><button data-a="ren" data-p="${pid}">تعديل</button><button data-a="kick" data-p="${pid}" class="warn">حذف</button></div><div class="bar"><i style="width:${Math.round((p.k || 0) * 100)}%"></i></div></div>`).join('') || '<div class="st">بانتظار أول نجم..</div>';
+  $('#auto').classList.toggle('on', !!st.auto); $('#auto').textContent = st.auto ? 'الإطلاق الذاتي: مفعّل' : 'تجربة عن بُعد: إطلاق ذاتي';
   $('#lock').textContent = st.locked ? 'فتح الدخول' : 'قفل الدخول'; $('#lock').classList.toggle('on', st.locked);
   document.querySelectorAll('#phases button').forEach(b => b.classList.toggle('on', b.dataset.p === st.phase));
   const q = queue(); $('#nextName').textContent = q.length ? 'التالي: ' + q[0][1].name + (q[0][1].ready ? '' : ' (لم يكمل)') : 'انتهى الدور';

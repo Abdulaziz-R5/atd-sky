@@ -123,7 +123,7 @@ button:disabled{opacity:.35}
   <div class="gaps" id="gaps"></div>
   <div id="msgBox" style="display:none"><div class="sub" id="msgTo" style="margin-bottom:8px"></div>
     <div class="row"><input id="msgIn" maxlength="80" placeholder="رسالة قصيرة بلا توقيع"><button id="msgBtn" style="flex:0 0 84px">أرسل</button></div></div>
-  <button class="ghost" id="demoEnd" style="display:none">(تجربة) انتقل للسؤال الأخير</button>
+  <button class="ghost" id="demoEnd" style="display:none">انتقل للسؤال الأخير</button>
 </div></section>
 
 <!-- النهاية -->
@@ -152,14 +152,14 @@ const KEY = 'phone:' + SID + (SKY.param().get('dev') || ''); // dev=رقم لت�
 const QS = SKY.STAGES.flatMap((st, si) => st.qs.map(q => ({ ...q, si })));
 const FLOW = ['join', 'covenant'].concat(SKY.STAGES.flatMap((st, i) => ['stage' + i, ...st.qs.map(q => 'q' + q.id)]), ['naming', 'wait']);
 let S = SKY.store(KEY) || { pid: SKY.uid(), anon: SKY.uid(), step: 'join', a: {}, phrase: null, choice: null, launched: false, touch: 0 };
-let locked = false, peers = {}, live = null, launchT = 0, glowT = 0, showGaps = false;
+let locked = false, auto = false, peers = {}, live = null, launchT = 0, glowT = 0, showGaps = false;
 const save = () => SKY.store(KEY, S);
 
 /* ===== المزامنة ===== */
 bus.on('who', () => S.name && bus.send('join', { pid: S.pid, name: S.name, t: S.joinT }))
    .on('join', d => { if (d.pid !== S.pid) peers[d.pid] = d.name; })
    .on('leave', d => delete peers[d.pid])
-   .on('roster', d => { peers = {}; d.list.forEach(p => p.pid !== S.pid && (peers[p.pid] = p.name)); locked = d.locked; })
+   .on('roster', d => { peers = {}; d.list.forEach(p => p.pid !== S.pid && (peers[p.pid] = p.name)); locked = d.locked; auto = !!d.auto; if (auto && S.step === 'wait') setTimeout(() => S.step === 'wait' && go('launch'), 2500); if (auto && S.step === 'after') $('#demoEnd').style.display = 'block'; })
    .on('lock', d => locked = d.locked)
    .on('rename', d => { if (d.pid === S.pid) { S.name = d.name; save(); } else peers[d.pid] = d.name; })
    .on('kick', d => { if (d.pid === S.pid) { localStorage.removeItem('sky:' + KEY); location.reload(); } })
@@ -288,7 +288,7 @@ function showWait() {
   const ans = { pid: S.pid, anon: S.anon, answers: Object.fromEntries(Object.entries(S.a).filter(([k]) => k != 9).map(([k, x]) => [k, { v: x.v, t: x.t }])), perfect: PERFECT() };
   SKY.db.put('answers', { session: SID, anon: S.anon, data: { answers: ans.answers, perfect: ans.perfect } }, 'session,anon');
   bus.send('ready', { pid: S.pid, anon: S.anon, answers: Object.fromEntries(Object.entries(S.a).filter(([k]) => k != 9).map(([k, x]) => [k, { v: x.v, t: x.t }])), perfect: PERFECT() });
-  if (DEMO) setTimeout(() => S.step === 'wait' && go('launch'), 2500);
+  if (DEMO || auto) setTimeout(() => S.step === 'wait' && go('launch'), 2500);
 }
 function starParams() {
   const v = id => (live && live.q === id && live.v != null) ? live.v : (S.a[id]?.v ?? null);
@@ -309,7 +309,7 @@ function showAfter() {
     t.map(x => `• ${x.q.twin}<br><span style="color:var(--gold)">أنت: ${x.q.opts[x.v]}</span> · <span style="color:var(--silver)">طالبك: ${x.q.opts[x.t]}</span> · الفجوة ${x.g}`).join('<br>') +
     `<br>المدار: <b>${SKY.ORBIT(GAP())}</b>`;
   if (S.choice && peers[S.choice] !== undefined) { $('#msgBox').style.display = 'block'; $('#msgTo').textContent = 'رسالة لزميلك الذي اخترته (' + peers[S.choice] + ')'; }
-  $('#demoEnd').style.display = DEMO ? 'block' : 'none';
+  $('#demoEnd').style.display = DEMO || auto ? 'block' : 'none';
 }
 $('#msgBtn').onclick = () => { const t = $('#msgIn').value.trim(); if (!t) return; bus.send('msg', { to: S.choice, text: t }); $('#msgIn').value = ''; toast('أُرسلت.. بلا توقيع ✦'); };
 $('#demoEnd').onclick = () => go('final');
