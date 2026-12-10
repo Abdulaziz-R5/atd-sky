@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سماء القاعة · المدرب</title>
+<style>
+:root{--gold:#f0c878;--silver:#cdd7e8;--bg:#0b0c10;--card:#15171d;--line:#262932;--ink:#ece8df;--dim:#8d8a84;--red:#e8806a;--f:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 var(--f);padding:14px;max-width:980px;margin:auto}
+h1{font-size:22px;color:var(--gold)}h2{font-size:18px;color:var(--dim);font-weight:500;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:18px;border:1px solid var(--line);background:#1d2027;color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px}
+button.pri{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}
+button.on{border-color:var(--gold);color:var(--gold)}
+button.warn{border-color:var(--red);color:var(--red)}
+input{font:inherit;font-size:18px;background:#0f1115;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 10px}
+#qr{background:#fff;padding:10px;border-radius:12px;width:max-content}
+.big{font-size:40px;font-weight:700;letter-spacing:4px;color:var(--gold);direction:ltr}
+.who{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.bar{height:5px;background:#22252d;border-radius:3px;overflow:hidden;grid-column:1/-1}.bar i{display:block;height:100%;background:var(--gold)}
+.tag{font-size:18px;color:var(--dim)}.tag.ok{color:var(--gold)}.tag.done{color:var(--silver)}
+.alert{background:rgba(232,128,106,.12);border:1px solid var(--red);color:var(--red);border-radius:12px;padding:10px 12px;margin-top:8px}
+.we{padding:8px 0;border-top:1px solid var(--line)}.we small{color:var(--dim);display:block}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 12px}
+.st{font-size:18px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="row" style="justify-content:space-between"><h1>سماء القاعة · لوحة المدرب</h1><span class="st" id="net">…</span></div>
+<div id="grid">
+<div>
+<section class="card" id="setup">
+  <h2>السماء</h2>
+  <div class="row"><div class="big" id="code">—</div><button class="pri" id="newSky">سماء جديدة</button></div>
+  <div class="row" style="margin-top:10px;align-items:flex-start"><div id="qr"></div><div><div class="st">رابط المعلمين</div><div id="link" style="direction:ltr;word-break:break-all;font-size:18px"></div>
+  <div class="row" style="margin-top:8px"><button id="copy">نسخ الرابط</button><button id="openProj">افتح الكون</button></div></div></div>
+</section>
+<section class="card">
+  <h2>اللحظات</h2>
+  <div class="row" id="phases"></div>
+  <div class="row" style="margin-top:10px"><button id="lock">قفل الدخول</button><button id="emerg" class="warn">وضع الطوارئ</button></div>
+</section>
+<section class="card" id="launchCard">
+  <h2>الإطلاق بالدور <span class="st" id="timer"></span></h2>
+  <div class="row"><button class="pri" id="callNext">نادِ التالي</button><span class="st" id="nextName"></span></div>
+  <div id="alerts"></div>
+</section>
+</div>
+<div>
+<section class="card"><h2>الحضور <span class="st" id="count"></span></h2><div id="roster"></div></section>
+<section class="card"><h2>قراءة السماء (بصيغة «نحن»: اسأل ولا تحكم)</h2><div id="we"><div class="st">تظهر بعد اكتمال الإجابات</div></div></section>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let SID = SKY.param().get('s') || SKY.store('coach:last');
+if (!SID) { SID = newCode(); }
+function newCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+const KEY = () => 'coach:' + SID;
+let st = SKY.store(KEY()) || { roster: {}, locked: false, phase: 'entry', called: [], answers: {} };
+const save = () => { SKY.store(KEY(), st); SKY.store('coach:last', SID); };
+let bus, lastCall = 0;
+
+function connect() {
+  bus = new SKY.Bus(SID);
+  bus.on('_status', s => $('#net').textContent = s === 'SUBSCRIBED' ? 'متصل ✓' : 'الاتصال: ' + s)
+    .on('_up', () => { $('#net').textContent = SKY.online() ? 'متصل ✓' : 'وضع محلي'; roster(); })
+    .on('who', roster)
+    .on('join', d => { st.roster[d.pid] = { ...(st.roster[d.pid] || {}), name: d.name, t: d.t, seen: Date.now() }; save(); render(); roster(); })
+    .on('progress', d => { const p = st.roster[d.pid]; if (p) { p.k = d.i / (d.n - 1); p.step = d.step; p.seen = Date.now(); save(); render(); } })
+    .on('ready', d => { const p = st.roster[d.pid]; if (p) p.ready = true; st.answers[d.anon] = { a: d.answers, perfect: d.perfect }; save(); render(); readSky(); })
+    .on('launch', d => { const p = st.roster[d.pid]; if (p) p.launched = true; if (d.perfect) alertPerfect(); save(); render(); });
+}
+const roster = () => bus.send('roster', { list: Object.entries(st.roster).map(([pid, p]) => ({ pid, name: p.name })), locked: st.locked });
+
+/* ===== الإعداد ===== */
+function setup() {
+  $('#code').textContent = SID; history.replaceState(null, '', '?s=' + SID + (SKY.param().has('local') ? '&local=1' : ''));
+  const url = new URL('phone.html?s=' + SID, location.href).href; $('#link').textContent = url;
+  $('#qr').innerHTML = ''; if (window.QRCode) new QRCode($('#qr'), { text: url, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M }); else $('#qr').textContent = 'QR';
+  save(); render(); readSky();
+}
+$('#newSky').onclick = () => { if (Object.keys(st.roster).length && !window.confirm?.('فتح سماء جديدة؟ السماء الحالية تبقى محفوظة')) return; SID = newCode(); st = { roster: {}, locked: false, phase: 'entry', called: [], answers: {} }; connect(); setup(); };
+$('#copy').onclick = () => navigator.clipboard?.writeText($('#link').textContent);
+$('#openProj').onclick = () => window.open('projector.html?s=' + SID + (SKY.param().has('local') ? '&local=1' : ''), 'sky-projector', 'popup,width=1280,height=720');
+
+/* ===== اللحظات ===== */
+const PH = [['entry', 'الدخول'], ['opening', 'الافتتاح'], ['journey', 'الرحلة'], ['blackout', 'ارفعوا رؤوسكم'], ['read', 'قراءة السماء'], ['end', 'النهاية'], ['final', 'السؤال الأخير']];
+$('#phases').innerHTML = PH.map(([k, l]) => `<button data-p="${k}">${l}</button>`).join('');
+$('#phases').onclick = e => { const p = e.target.dataset.p; if (!p) return; st.phase = p; save(); render();
+  if (p === 'final') bus.send('final'); else bus.send('phase', { p });
+  if (p === 'journey') { st.locked = true; roster(); render(); } };
+$('#lock').onclick = () => { st.locked = !st.locked; save(); bus.send('lock', { locked: st.locked }); render(); };
+
+/* ===== الإطلاق بالدور: ٨ث لكل نجم، آخر ٣ بـ٥ث ===== */
+function queue() { return Object.entries(st.roster).filter(([, p]) => !p.launched && !st.called.includes(p.name + p.t)).sort((a, b) => (b[1].ready ? 1 : 0) - (a[1].ready ? 1 : 0)); }
+$('#callNext').onclick = () => {
+  const q = queue(); if (!q.length) return;
+  const [pid, p] = q[0]; st.called.push(p.name + p.t); bus.send('call', { pid }); lastCall = Date.now(); save(); render();
+};
+setInterval(() => { if (!lastCall) return; const left = queue().length, gap = left < 3 ? 5 : 8, s = Math.max(0, gap - Math.floor((Date.now() - lastCall) / 1000));
+  $('#timer').textContent = s ? `التالي بعد ${s}ث` : 'جاهز للتالي'; }, 500);
+function alertPerfect() { $('#alerts').insertAdjacentHTML('beforeend', '<div class="alert">تنبيه: نجم بإجابات مثالية كلها. الفجوات ظهرت له.. افتح حوارًا عامًا بلا تسمية.</div>'); }
+
+/* ===== وضع الطوارئ: المدرب يطلق نيابة ===== */
+$('#emerg').onclick = () => {
+  const r = SKY.rand(Date.now() % 1e6), pid = 'e' + SKY.uid(), name = prompt?.('اسم المعلم (للطوارئ)') || 'نجم';
+  st.roster[pid] = { name, t: Date.now(), launched: true }; save();
+  bus.send('launch', { pid, phrase: SKY.NAMES[Math.floor(r() * 5)], color: Math.floor(r() * 5), crown: Math.floor(r() * 5), flare: Math.floor(r() * 5), seed: SKY.hash(pid), gap: 1, choice: null });
+  render();
+};
+
+/* ===== الحضور ===== */
+function render() {
+  $('#code').textContent = SID;
+  const R = Object.entries(st.roster); $('#count').textContent = `${R.length} · جاهز ${R.filter(([, p]) => p.ready).length} · أُطلق ${R.filter(([, p]) => p.launched).length}`;
+  $('#roster').innerHTML = R.map(([pid, p]) => `<div class="who"><div>${esc(p.name)} <span class="tag ${p.launched ? 'done' : p.ready ? 'ok' : ''}">${p.launched ? 'أُطلق' : p.ready ? 'جاهز' : Date.now() - (p.seen || 0) > 60000 ? 'منقطع؟' : ''}</span></div>
+    <div class="row"><button data-a="ren" data-p="${pid}">تعديل</button><button data-a="kick" data-p="${pid}" class="warn">حذف</button></div><div class="bar"><i style="width:${Math.round((p.k || 0) * 100)}%"></i></div></div>`).join('') || '<div class="st">بانتظار أول نجم..</div>';
+  $('#lock').textContent = st.locked ? 'فتح الدخول' : 'قفل الدخول'; $('#lock').classList.toggle('on', st.locked);
+  document.querySelectorAll('#phases button').forEach(b => b.classList.toggle('on', b.dataset.p === st.phase));
+  const q = queue(); $('#nextName').textContent = q.length ? 'التالي: ' + q[0][1].name + (q[0][1].ready ? '' : ' (لم يكمل)') : 'انتهى الدور';
+}
+$('#roster').onclick = e => { const a = e.target.dataset.a, pid = e.target.dataset.p; if (!a) return;
+  if (a === 'kick') { delete st.roster[pid]; bus.send('kick', { pid }); }
+  if (a === 'ren') { const n = prompt?.('الاسم', st.roster[pid].name); if (n) { st.roster[pid].name = n.trim(); bus.send('rename', { pid, name: n.trim() }); } }
+  save(); render(); roster(); };
+
+/* ===== قراءة السماء بصيغة «نحن» ===== */
+async function readSky() {
+  let A = Object.values(st.answers);
+  const rows = await SKY.db.list('answers', SID); if (rows.length >= A.length) A = rows.map(r => ({ a: r.data.answers, perfect: r.data.perfect }));
+  if (!A.length) return;
+  const n = A.length, Q = id => SKY.STAGES.flatMap(s => s.qs).find(q => q.id === id);
+  const cnt = (id, f) => A.filter(x => x.a[id] && f(x.a[id].v)).length;
+  const gaps = [2, 4, 7].map(id => ({ q: Q(id), g: A.reduce((s, x) => s + Math.abs((x.a[id]?.v ?? 0) - (x.a[id]?.t ?? 0)), 0) / n })).sort((a, b) => b.g - a.g);
+  const L = [
+    [`${cnt(1, v => v >= 3)} منّا من ${n} سألوا أنفسهم «لماذا أعلّم؟» عدة مرات أو أكثر`, 'ما الذي يدفعنا للسؤال.. أو يمنعنا منه؟'],
+    [`${cnt(4, v => v <= 1)} منّا يرون أنهم يتحدثون أكثر من طلابهم`, 'ماذا يحدث لو صمتنا دقيقة أطول؟'],
+    [`${cnt(6, v => v >= 3)} منّا فاجأهم طلابهم بأفكار عدة مرات`, 'كيف نصنع مساحة للمفاجأة؟'],
+    [`${cnt(7, v => v === 0)} منّا سيصممون درسهم القادم وحدهم`, 'ما الذي يجعل الشراكة صعبة؟'],
+    [`أكبر فجوة بيننا وبين توائمنا: «${gaps[0].q.twin}» (متوسط ${gaps[0].g.toFixed(1)} خطوة)`, 'لماذا تتسع المسافة هنا تحديدًا؟'],
+  ];
+  const need = SKY.STAGES[2].qs[1].opts.map((o, i) => [o, cnt(8, v => v === i)]).sort((a, b) => b[1] - a[1])[0];
+  L.push([`أكثر ما نحتاجه من زملائنا ولم نطلبه: «${need[0]}»`, 'ابحث عمّن أرسل لك رسالة.. ما الذي منعكما من الطلب؟']);
+  $('#we').innerHTML = L.map(([t, q], i) => `<div class="we">${esc(t)}<small>سؤال: ${esc(q)}</small><div class="row" style="margin-top:6px"><button data-c="${i}">اعرض على السماء</button></div></div>`).join('') + '<div class="row" style="margin-top:8px"><button data-c="-1">إخفاء النص</button></div>';
+  $('#we').onclick = e => { const c = e.target.dataset.c; if (c == null) return; bus.send('caption', { text: c < 0 ? '' : L[c][0] }); };
+}
+
+connect(); setup();
+}
+</script>
+</body>
+</html>

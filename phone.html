@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<title>سماء القاعة</title>
+<meta name="claude:search" content="Mobile journey for teachers in an opening workshop activity: answer nine reflective questions on a continuous right-to-left slider while a star forms, place a silver twin pointer for the student view, name the star, launch it, and save a star card. Dark night-sky look with gold and silver accents.">
+<style>
+:root{--gold:#f0c878;--silver:#cdd7e8;--ink:#e9e6df;--dim:#8d8a84;--f:"Noto Kufi Arabic","Noto Sans Arabic","SF Arabic","Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:var(--ink);font-family:var(--f);font-size:18px;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none}
+#sky{position:fixed;inset:0;width:100%;height:100%}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) 22px calc(env(safe-area-inset-bottom) + 18px)}
+.scr.on{display:flex;animation:in .7s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+.top{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding-top:46vh}
+.bot{min-height:38vh;display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
+.stage-tag{font-size:18px;color:var(--gold);letter-spacing:.5px;opacity:.85}
+.q{font-size:22px;line-height:1.75;font-weight:600}
+.echo{min-height:3.4em;font-size:18px;line-height:1.7;color:var(--gold);opacity:0;transition:opacity .6s}
+.echo.on{opacity:1}.echo.silver{color:var(--silver)}
+.hint{text-align:center;color:var(--dim);font-size:18px;padding:8px;opacity:0;transition:opacity .5s;cursor:pointer}
+.hint.on{opacity:1;animation:up 1.8s ease-in-out infinite}
+@keyframes up{50%{transform:translateY(-6px)}}
+input,textarea{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:14px;color:var(--ink);font:inherit;font-size:20px;padding:14px 16px;outline:none;user-select:text;touch-action:auto}
+input:focus,textarea:focus{border-color:var(--gold)}
+button{font:inherit;font-size:20px;border:0;border-radius:14px;padding:15px;background:var(--gold);color:#1a1408;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.2)}
+button:disabled{opacity:.35}
+/* الشريط المتصل */
+.sl{position:relative;height:96px;touch-action:none}
+.sl .track{position:absolute;top:30px;left:14px;right:14px;height:4px;border-radius:2px;background:linear-gradient(to left,rgba(255,255,255,.08),rgba(255,255,255,.28))}
+.sl .gap{position:absolute;top:29px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--silver));box-shadow:0 0 14px rgba(230,220,200,.8);opacity:0;transition:opacity .5s}
+.sl .st{position:absolute;top:26px;width:12px;height:12px;margin-right:-6px;border-radius:50%;background:rgba(255,255,255,.25)}
+.sl .lb{position:absolute;top:54px;width:72px;margin-right:-36px;text-align:center;font-size:18px;line-height:1.25;color:var(--dim);transition:color .3s}
+.sl .lb.on{color:var(--ink)}
+.th{position:absolute;top:13px;width:38px;height:38px;margin-right:-19px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--gold) 35%,rgba(240,200,120,0) 72%);transition:right .25s cubic-bezier(.2,.9,.3,1.2)}
+.th.drag{transition:none}.th.silver{background:radial-gradient(circle,#fff 0,var(--silver) 35%,rgba(205,215,232,0) 72%);display:none}
+.th.ghost{opacity:.15}
+.picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pick{flex:1 1 44%;padding:14px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.18);text-align:center;font-size:18px;cursor:pointer}
+.pick.on{border-color:var(--gold);background:rgba(240,200,120,.14);color:var(--gold)}
+.pick::before{content:"✦ ";color:var(--gold)}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px}
+.big{font-size:30px;font-weight:700;line-height:1.6}
+.sub{color:var(--dim);line-height:1.8}
+.lines{display:flex;flex-direction:column;gap:18px}
+.line{font-size:18px;color:var(--dim)}
+.line .bar{position:relative;height:16px;margin-top:6px}
+.line .bar::before{content:"";position:absolute;top:7px;left:0;right:0;height:2px;background:rgba(255,255,255,.12)}
+.dot{position:absolute;top:2px;width:12px;height:12px;margin-right:-6px;border-radius:50%}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);right:16px;left:16px;padding:14px 16px;border-radius:14px;background:rgba(20,22,30,.92);border:1px solid rgba(205,215,232,.35);line-height:1.7;transform:translateY(-220%);transition:transform .5s;z-index:9}
+.toast.on{transform:none}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.gaps{display:none;background:rgba(205,215,232,.07);border:1px solid rgba(205,215,232,.2);border-radius:14px;padding:14px;line-height:1.9;font-size:18px}
+.gaps.on{display:block}
+#flash{position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;transition:opacity 1s}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<!-- الدخول -->
+<section class="scr" id="s-join"><div class="center">
+  <div class="big">سماء القاعة</div>
+  <div class="sub">كل نجم يبدأ باسم</div>
+</div><div class="bot">
+  <input id="nm" maxlength="14" placeholder="اسمك الأول" autocomplete="off">
+  <div class="sub" id="joinMsg" style="font-size:18px"></div>
+  <button id="joinBtn">ادخل السماء</button>
+</div></section>
+
+<!-- عهد الصدق -->
+<section class="scr" id="s-covenant"><div class="center">
+  <div class="stage-tag">عهد الصدق</div>
+  <div class="big" style="font-size:24px">لا أحد يرى إجاباتك باسمك.<br>أجب كما أنت.. لا كما يُفترض.</div>
+  <div class="sub">نجمك يُصنع من صدقك، لا من الإجابة الصحيحة.</div>
+</div><div class="hint on" data-next>↑ اسحب للأعلى إذا عاهدت</div></section>
+
+<!-- المرحلة -->
+<section class="scr" id="s-stage"><div class="center">
+  <div class="stage-tag" id="stN"></div><div class="big" id="stT"></div><div class="sub" id="stS"></div>
+</div></section>
+
+<!-- السؤال -->
+<section class="scr" id="s-q"><div class="top">
+  <div class="stage-tag" id="qTag"></div><div class="q" id="qT"></div>
+</div><div class="bot">
+  <div class="echo" id="qE"></div>
+  <div id="qCtl"></div>
+  <div class="hint" id="qH" data-next>↑ اسحب للأعلى</div>
+</div></section>
+
+<!-- اسم النجم -->
+<section class="scr" id="s-naming"><div class="top" style="padding-top:40vh">
+  <div class="stage-tag">اسم نجمك</div><div class="q">أنا معلّم...</div>
+</div><div class="bot">
+  <div class="picks" id="nmPicks"></div>
+  <input id="nmOwn" maxlength="28" placeholder="أكتب جملتي" style="display:none">
+  <div class="hint" id="nmH" data-next>↑ اسحب للأعلى</div>
+</div></section>
+
+<!-- الانتظار الذكي -->
+<section class="scr" id="s-wait"><div class="top" style="padding-top:44vh">
+  <div class="stage-tag">نجمك جاهز</div>
+  <div class="q" style="font-size:20px">تأمّل خطوط توأمك.. أين تتسع المسافة بينك وبين طالبك؟</div>
+</div><div class="bot">
+  <div class="lines" id="wLines"></div>
+  <div class="sub" style="text-align:center">انتظر.. سيناديك المدرب لإطلاق نجمك</div>
+</div></section>
+
+<!-- الإطلاق -->
+<section class="scr" id="s-launch"><div class="center">
+  <div class="big">ارفع رأسك..<br>حان دورك</div>
+  <div class="sub">اسحب نجمك للأعلى نحو السماء</div>
+</div><div class="hint on" data-next style="font-size:22px">↑ أطلق</div></section>
+
+<!-- بعد الإطلاق -->
+<section class="scr" id="s-after"><div class="top" style="padding-top:50vh">
+  <div class="sub" style="text-align:center">المس نجمك ليتوهّج في السماء.. والمس توأمك الفضي لترى المسافة</div>
+</div><div class="bot">
+  <div class="gaps" id="gaps"></div>
+  <div id="msgBox" style="display:none"><div class="sub" id="msgTo" style="margin-bottom:8px"></div>
+    <div class="row"><input id="msgIn" maxlength="80" placeholder="رسالة قصيرة بلا توقيع"><button id="msgBtn" style="flex:0 0 84px">أرسل</button></div></div>
+  <button class="ghost" id="demoEnd" style="display:none">(تجربة) انتقل للسؤال الأخير</button>
+</div></section>
+
+<!-- النهاية -->
+<section class="scr" id="s-final"><div class="top" style="padding-top:38vh">
+  <div class="stage-tag">السؤال الأخير</div>
+  <div class="q">كيف تقترب من توأمك.. قبل أن نلتقي مرة أخرى؟</div>
+</div><div class="bot">
+  <textarea id="finIn" rows="3" placeholder="لك وحدك.. تظهر على بطاقتك"></textarea>
+  <button id="cardBtn">احفظ بطاقة نجمي</button>
+</div></section>
+
+<div id="cardWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:8;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px" onclick="this.style.display='none'"><img id="cardImg" style="max-width:100%;max-height:80vh;border-radius:14px;touch-action:auto;-webkit-touch-callout:default;user-select:auto" alt="بطاقة نجمي"><div class="sub">اضغط مطوّلًا لحفظ البطاقة.. والمس خارجها للرجوع</div></div>
+<div class="toast" id="toast"></div><div id="flash"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="common.js"></script>
+<script>
+const $ = s => document.querySelector(s), SID = SKY.session(), DEMO = SKY.param().has('demo');
+const bus = new SKY.Bus(SID); SKY.loadAssets();
+const KEY = 'phone:' + SID + (SKY.param().get('dev') || ''); // dev=رقم لتجربة عدة جوالات في متصفح واحد
+const QS = SKY.STAGES.flatMap((st, si) => st.qs.map(q => ({ ...q, si })));
+const FLOW = ['join', 'covenant'].concat(SKY.STAGES.flatMap((st, i) => ['stage' + i, ...st.qs.map(q => 'q' + q.id)]), ['naming', 'wait']);
+let S = SKY.store(KEY) || { pid: SKY.uid(), anon: SKY.uid(), step: 'join', a: {}, phrase: null, choice: null, launched: false, touch: 0 };
+let locked = false, peers = {}, live = null, launchT = 0, glowT = 0, showGaps = false;
+const save = () => SKY.store(KEY, S);
+
+/* ===== المزامنة ===== */
+bus.on('who', () => S.name && bus.send('join', { pid: S.pid, name: S.name, t: S.joinT }))
+   .on('join', d => { if (d.pid !== S.pid) peers[d.pid] = d.name; })
+   .on('leave', d => delete peers[d.pid])
+   .on('roster', d => { peers = {}; d.list.forEach(p => p.pid !== S.pid && (peers[p.pid] = p.name)); locked = d.locked; })
+   .on('lock', d => locked = d.locked)
+   .on('rename', d => { if (d.pid === S.pid) { S.name = d.name; save(); } else peers[d.pid] = d.name; })
+   .on('kick', d => { if (d.pid === S.pid) { localStorage.removeItem('sky:' + KEY); location.reload(); } })
+   .on('call', d => { if (d.pid === S.pid && !S.launched) go('launch'); })
+   .on('final', () => S.launched && go('final'))
+   .on('msg', d => d.to === S.pid && toast('✦ رسالة من نجم في القاعة:<br>' + esc(d.text) + '<br><span style="color:var(--dim)">ابحث عمّن أرسلها..</span>'));
+bus.on('_up', () => { bus.send('who'); if (S.name) bus.send('join', { pid: S.pid, name: S.name, t: S.joinT }); });
+
+/* ===== التنقل ===== */
+function go(step) {
+  S.step = step; save();
+  document.querySelectorAll('.scr').forEach(e => e.classList.remove('on'));
+  const id = step.startsWith('stage') ? 'stage' : step.startsWith('q') ? 'q' : step;
+  $('#s-' + id).classList.add('on');
+  ({ join: showJoin, naming: showNaming, wait: showWait, after: showAfter }[step] || (() => {}))();
+  if (step.startsWith('stage')) showStage(+step.slice(5));
+  if (step.startsWith('q')) showQ(QS.find(q => 'q' + q.id === step));
+  S.name && bus.send('progress', { pid: S.pid, step, i: FLOW.indexOf(step), n: FLOW.length });
+}
+function next() {
+  if (!canNext()) return;
+  if (S.step === 'launch') return doLaunch();
+  const i = FLOW.indexOf(S.step);
+  if (i > -1 && i < FLOW.length - 1) go(FLOW[i + 1]);
+}
+function canNext() {
+  const s = S.step;
+  if (s === 'covenant' || s === 'launch') return true;
+  if (s.startsWith('q')) { const q = QS.find(q => 'q' + q.id === s), a = S.a[q.id]; return a && a.v != null && (!q.twin || a.t != null); }
+  if (s === 'naming') return !!(S.phrase && S.phrase.trim());
+  return false;
+}
+/* السحب للأعلى فقط */
+let ty = null, tStart = 0;
+addEventListener('touchstart', e => { if (e.target.closest('.sl,input,textarea,button,.pick')) return ty = null; ty = e.touches[0].clientY; tStart = Date.now(); }, { passive: true });
+addEventListener('touchend', e => { if (ty == null) return; const dy = e.changedTouches[0].clientY - ty; if (dy < -60 && Date.now() - tStart < 900) next(); ty = null; });
+addEventListener('keydown', e => e.key === 'ArrowUp' && next());
+document.querySelectorAll('[data-next]').forEach(h => h.onclick = next);
+
+/* ===== الشاشات ===== */
+function showJoin() { $('#nm').value = S.name || ''; }
+$('#joinBtn').onclick = () => {
+  const n = $('#nm').value.trim().split(/\s+/)[0];
+  if (!n) return $('#joinMsg').textContent = 'اكتب اسمك الأول فقط';
+  if (locked) return $('#joinMsg').textContent = 'الدخول مقفل الآن.. اطلب من المدرب فتحه';
+  if (Object.values(peers).includes(n)) return $('#joinMsg').textContent = 'الاسم موجود.. أضف حرفًا أو مادتك (مثل: ' + n + ' ر)';
+  S.name = n; S.joinT = Date.now(); save(); SKY.wakeLock();
+  bus.send('join', { pid: S.pid, name: n, t: S.joinT }); go('covenant');
+};
+function showStage(i) {
+  const st = SKY.STAGES[i];
+  $('#stN').textContent = 'المرحلة ' + ['الأولى', 'الثانية', 'الثالثة'][i]; $('#stT').textContent = st.title; $('#stS').textContent = st.sub;
+  setTimeout(() => S.step === 'stage' + i && go(FLOW[FLOW.indexOf(S.step) + 1]), 3000); // وقفة ٣ث
+}
+function showQ(q) {
+  $('#qTag').textContent = SKY.STAGES[q.si].title + (q.twin ? '  🔸' : '');
+  $('#qT').textContent = q.text; $('#qE').className = 'echo'; $('#qH').classList.remove('on');
+  const box = $('#qCtl'); box.innerHTML = '';
+  const a = S.a[q.id] = S.a[q.id] || {};
+  const setEcho = (txt, silver) => { const e = $('#qE'); e.textContent = txt; e.className = 'echo on' + (silver ? ' silver' : ''); };
+  const done = () => $('#qH').classList.toggle('on', canNext());
+  if (q.kind === 'pick' || q.kind === 'names') {
+    const opts = q.kind === 'pick' ? q.opts.map((o, i) => [i, o]) : Object.entries(peers).map(([pid, n]) => [pid, n]).concat([['later', 'أختار لاحقًا']]);
+    const wrap = document.createElement('div'); wrap.className = 'picks';
+    opts.forEach(([val, label], k) => {
+      const b = document.createElement('div'); b.className = 'pick' + (a.v == val ? ' on' : ''); b.textContent = label;
+      b.onclick = () => { a.v = val; S.touch += k; if (q.kind === 'names') { S.choice = val === 'later' ? null : val; a.label = label; } save();
+        wrap.querySelectorAll('.pick').forEach(x => x.classList.remove('on')); b.classList.add('on');
+        setEcho(q.kind === 'pick' ? q.echo[val] : q.echo[val === 'later' ? 4 : SKY.hash(label) % 4]); done(); };
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap); if (a.v != null) done(); return;
+  }
+  slider(box, q, a, setEcho, done);
+}
+
+/* الشريط المتصل RTL: الأقل يمين */
+function slider(box, q, a, setEcho, done) {
+  box.innerHTML = `<div class="sl"><div class="track"></div><div class="gap"></div>${q.opts.map((o, i) => `<div class="st" style="right:calc(14px + ${i * 25}% - ${i * 7}px)"></div><div class="lb" style="right:calc(14px + ${i * 25}% - ${i * 7}px)">${o}</div>`).join('')}<div class="th gold"></div><div class="th silver"></div></div>`;
+  const sl = box.firstChild, gold = sl.querySelector('.gold'), silv = sl.querySelector('.silver'), gapEl = sl.querySelector('.gap'), lbs = sl.querySelectorAll('.lb');
+  const pos = v => `calc(14px + ${v * 25}% - ${v * 7}px)`;
+  const place = (th, v) => th.style.right = pos(v);
+  let mode = a.v != null && q.twin ? 'silver' : 'gold';
+  const drawGap = () => { if (!q.twin || a.t == null && mode !== 'silver') return; const t = a.t ?? live?.t ?? a.v, lo = Math.min(a.v, t), hi = Math.max(a.v, t);
+    gapEl.style.right = pos(lo); gapEl.style.width = `calc(${(hi - lo) * 25}% - ${(hi - lo) * 7}px)`; gapEl.style.opacity = hi - lo > .05 ? 1 : 0; };
+  const mark = v => lbs.forEach((l, i) => l.classList.toggle('on', Math.round(v) === i));
+  const enterSilver = () => { mode = 'silver'; silv.style.display = 'block'; gold.classList.add('ghost'); place(silv, a.t ?? a.v);
+    setEcho('والآن.. أين سيضع طالبك إصبعه؟\n' + q.twin, true); $('#qE').style.whiteSpace = 'pre-line'; drawGap(); };
+  gold.classList.toggle('ghost', false);
+  if (a.v != null) { place(gold, a.v); mark(a.v); if (q.twin) { enterSilver(); if (a.t != null) { place(silv, a.t); drawGap(); } } else setEcho(q.echo[a.v]); done(); }
+  else place(gold, 2), gold.style.opacity = .5;
+  const valAt = x => { const r = sl.querySelector('.track').getBoundingClientRect(); return Math.max(0, Math.min(4, (r.right - x) / r.width * 4)); };
+  let drag = false;
+  sl.onpointerdown = e => { drag = true; sl.setPointerCapture(e.pointerId); move(e); };
+  sl.onpointermove = e => drag && move(e);
+  sl.onpointerup = sl.onpointercancel = e => { if (!drag) return; drag = false; snap(valAt(e.clientX)); };
+  function move(e) {
+    const v = valAt(e.clientX), th = mode === 'gold' ? gold : silv;
+    th.classList.add('drag'); th.style.opacity = 1; place(th, v); mark(v);
+    live = { q: q.id, [mode === 'gold' ? 'v' : 't']: v }; if (mode === 'silver') { live.t = v; drawGap(); }
+  }
+  function snap(v) {
+    const n = Math.round(v), th = mode === 'gold' ? gold : silv; th.classList.remove('drag'); place(th, n); mark(n);
+    S.touch += Math.round(v * 100); live = null;
+    if (mode === 'gold') { a.v = n; save(); setEcho(q.echo[n]); if (q.twin) setTimeout(enterSilver, 2200); }
+    else { a.t = n; save(); drawGap(); setEcho('المسافة بينكما: ' + ['لا مسافة.. متلامسان', 'خطوة واحدة', 'خطوتان', 'ثلاث خطوات', 'أبعد ما يكون'][Math.abs(a.v - n)], true); }
+    done();
+  }
+}
+
+function showNaming() {
+  const w = $('#nmPicks'); w.innerHTML = '';
+  SKY.NAMES.concat(['أكتب جملتي']).forEach((t, i) => {
+    const b = document.createElement('div'); b.className = 'pick' + (S.phrase === t ? ' on' : ''); b.textContent = t;
+    b.onclick = () => { w.querySelectorAll('.pick').forEach(x => x.classList.remove('on')); b.classList.add('on');
+      const own = i === 5; $('#nmOwn').style.display = own ? 'block' : 'none'; S.phrase = own ? $('#nmOwn').value : t; if (own) $('#nmOwn').focus(); save(); $('#nmH').classList.toggle('on', canNext()); };
+    w.appendChild(b);
+  });
+  $('#nmOwn').oninput = e => { S.phrase = e.target.value; save(); $('#nmH').classList.toggle('on', canNext()); };
+}
+const TWINS = () => QS.filter(q => q.twin).map(q => ({ q, v: S.a[q.id]?.v ?? 0, t: S.a[q.id]?.t ?? 0, g: Math.abs((S.a[q.id]?.v ?? 0) - (S.a[q.id]?.t ?? 0)) }));
+const GAP = () => { const t = TWINS(); return t.reduce((s, x) => s + x.g, 0) / t.length; };
+const PERFECT = () => [1, 2, 4, 6, 7].every(id => S.a[id]?.v === 4);
+function showWait() {
+  $('#wLines').innerHTML = TWINS().map(({ q, v, t }) => `<div class="line">${q.twin}<div class="bar"><span class="dot" style="right:${v * 25}%;background:var(--gold)"></span><span class="dot" style="right:${t * 25}%;background:var(--silver)"></span></div></div>`).join('');
+  const ans = { pid: S.pid, anon: S.anon, answers: Object.fromEntries(Object.entries(S.a).filter(([k]) => k != 9).map(([k, x]) => [k, { v: x.v, t: x.t }])), perfect: PERFECT() };
+  SKY.db.put('answers', { session: SID, anon: S.anon, data: { answers: ans.answers, perfect: ans.perfect } }, 'session,anon');
+  bus.send('ready', { pid: S.pid, anon: S.anon, answers: Object.fromEntries(Object.entries(S.a).filter(([k]) => k != 9).map(([k, x]) => [k, { v: x.v, t: x.t }])), perfect: PERFECT() });
+  if (DEMO) setTimeout(() => S.step === 'wait' && go('launch'), 2500);
+}
+function starParams() {
+  const v = id => (live && live.q === id && live.v != null) ? live.v : (S.a[id]?.v ?? null);
+  const i = Math.max(0, FLOW.indexOf(S.step)), prog = S.launched ? 1 : i / (FLOW.length - 1);
+  return { color: v(3) ?? 2, crown: v(5) ?? 0, flare: v(7) ?? 0, seed: SKY.hash(S.name + S.joinT + S.touch), size: 10 + prog * 22, alpha: S.step === 'join' ? 0 : .35 + prog * .65 };
+}
+function doLaunch() {
+  launchT = performance.now(); S.launched = true; save();
+  const p = starParams();
+  const star = { pid: S.pid, phrase: S.phrase, color: p.color, crown: p.crown, flare: p.flare, seed: p.seed, gap: GAP(), choice: S.choice, perfect: PERFECT() };
+  SKY.db.put('stars', { session: SID, pid: S.pid, data: star }, 'session,pid');
+  bus.send('launch', { pid: S.pid, phrase: S.phrase, color: p.color, crown: p.crown, flare: p.flare, seed: p.seed, gap: GAP(), choice: S.choice, perfect: PERFECT() });
+  setTimeout(() => go('after'), 1800);
+}
+function showAfter() {
+  const t = TWINS(), perf = PERFECT();
+  $('#gaps').innerHTML = (perf ? '<div style="color:var(--gold)">إجاباتك كلها مثالية.. فهل يراها طالبك كذلك؟</div>' : '') +
+    t.map(x => `• ${x.q.twin}<br><span style="color:var(--gold)">أنت: ${x.q.opts[x.v]}</span> · <span style="color:var(--silver)">طالبك: ${x.q.opts[x.t]}</span> · الفجوة ${x.g}`).join('<br>') +
+    `<br>المدار: <b>${SKY.ORBIT(GAP())}</b>`;
+  if (S.choice && peers[S.choice] !== undefined) { $('#msgBox').style.display = 'block'; $('#msgTo').textContent = 'رسالة لزميلك الذي اخترته (' + peers[S.choice] + ')'; }
+  $('#demoEnd').style.display = DEMO ? 'block' : 'none';
+}
+$('#msgBtn').onclick = () => { const t = $('#msgIn').value.trim(); if (!t) return; bus.send('msg', { to: S.choice, text: t }); $('#msgIn').value = ''; toast('أُرسلت.. بلا توقيع ✦'); };
+$('#demoEnd').onclick = () => go('final');
+
+/* لمس النجم والتوأم بعد الإطلاق */
+const cv = $('#sky'), ctx = cv.getContext('2d');
+let W, H, DPR, starXY = [0, 0], twinXY = [0, 0];
+cv.addEventListener('pointerdown', e => {
+  if (S.step !== 'after') return;
+  const d = (p) => Math.hypot(e.clientX - p[0], e.clientY - p[1]);
+  if (d(twinXY) < 50) { showGaps = !showGaps; $('#gaps').classList.toggle('on', showGaps); }
+  else if (d(starXY) < 70) { glowT = performance.now(); bus.send('glow', { pid: S.pid }); }
+});
+
+/* ===== البطاقة ===== */
+$('#cardBtn').onclick = () => {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1350);
+  const r = SKY.rand(7); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${r() * .5})`; g.fillRect(r() * 1080, r() * 1350, 1.6, 1.6); }
+  const p = starParams(), gap = GAP(), R = 90 + gap * 55;
+  g.strokeStyle = 'rgba(205,215,232,.25)'; g.setLineDash([4, 10]); g.beginPath(); g.ellipse(540, 470, R, R * .45, -.25, 0, 7); g.stroke(); g.setLineDash([]);
+  SKY.drawStar(g, 540, 470, { ...p, size: 62, alpha: 1 }, 0);
+  SKY.drawStar(g, 540 + R * .9, 470 - R * .3, { twin: true, size: 24, seed: p.seed }, 0);
+  g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#e9e6df';
+  g.font = '700 54px ' + getComputedStyle(document.body).fontFamily; g.fillText('أنا معلّم ' + S.phrase, 540, 800);
+  g.font = '36px ' + getComputedStyle(document.body).fontFamily; g.fillStyle = '#f0c878'; g.fillText(S.name, 540, 862);
+  const ci = Math.round(p.color); g.fillStyle = '#8d8a84';
+  g.fillText(`${SKY.COLOR_NAMES[ci]} · ${SKY.KELVIN[ci].toLocaleString('ar-SA')} كلفن · مدار ${SKY.ORBIT(gap)}`, 540, 925);
+  g.font = '30px ' + getComputedStyle(document.body).fontFamily; g.fillStyle = '#cdd7e8';
+  TWINS().forEach((x, i) => g.fillText(`${x.q.twin}  ← الفجوة ${x.g}`, 540, 1010 + i * 50));
+  const f = $('#finIn').value.trim(); if (f) { g.fillStyle = '#f0c878'; g.font = 'italic 30px ' + getComputedStyle(document.body).fontFamily; g.fillText('«' + f.slice(0, 60) + '»', 540, 1200); }
+  g.fillStyle = '#55524d'; g.font = '24px ' + getComputedStyle(document.body).fontFamily; g.fillText('سماء القاعة · ' + new Date().toLocaleDateString('ar-SA'), 540, 1300);
+  const url = c.toDataURL('image/png'), im = $('#cardImg'); im.src = url; im.parentNode.style.display = 'flex';
+  try { const a = document.createElement('a'); a.download = 'نجمي.png'; a.href = url; a.click(); } catch (e) {}
+};
+
+/* ===== الرسم المستمر ===== */
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+addEventListener('resize', resize); resize();
+const dust = Array.from({ length: 90 }, (_, i) => { const r = SKY.rand(i + 1); return [r(), r(), r() * 1.4 + .3, r() * 6]; });
+function frame(now) {
+  const t = now / 1000; ctx.clearRect(0, 0, W, H);
+  // السديم المتنفس
+  const neb = ctx.createRadialGradient(W / 2, H * .25, 0, W / 2, H * .25, H * .6), b = .5 + Math.sin(t * .5) * .5;
+  neb.addColorStop(0, `rgba(120,95,70,${.12 + b * .06})`); neb.addColorStop(.5, 'rgba(40,50,80,.06)'); neb.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = neb; ctx.fillRect(0, 0, W, H);
+  dust.forEach(([x, y, s, ph]) => { ctx.fillStyle = `rgba(255,255,255,${.25 + .25 * Math.sin(t + ph)})`; ctx.fillRect(x * W, (y * H + t * s * 2) % H, s, s); });
+  if (S.step === 'join' || S.step === 'covenant' || S.step === 'final' && false) { requestAnimationFrame(frame); return; }
+  const p = starParams(); let cx = W / 2, cy = H * .24;
+  if (launchT) { const k = Math.min(1, (now - launchT) / 1400); if (S.step === 'launch') { cy -= k * k * H * .5; p.alpha *= 1 - k; } else if (S.step === 'after' && now - launchT < 3200) p.alpha *= Math.min(1, (now - launchT - 1800) / 1400); }
+  const showTwin = ['wait', 'after', 'final'].includes(S.step);
+  if (showTwin) {
+    const gap = GAP(), R = 40 + gap * 26, an = t * .6;
+    const wob = 3 + (4 - Math.min(4, gap)) * .5; // النجم الرئيسي يتمايل قليلًا
+    twinXY = [cx + Math.cos(an) * R, cy + Math.sin(an) * R * .45];
+    const sx = cx - Math.cos(an) * wob, sy = cy - Math.sin(an) * wob * .45;
+    ctx.strokeStyle = 'rgba(205,215,232,.12)'; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.ellipse(cx, cy, R, R * .45, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    const glow = glowT && now - glowT < 1500 ? 1 + (1 - (now - glowT) / 1500) * .8 : 1;
+    SKY.drawStar(ctx, sx, sy, { ...p, size: p.size * glow }, t); starXY = [sx, sy];
+    SKY.drawStar(ctx, twinXY[0], twinXY[1], { twin: true, size: 9 + (showGaps ? 3 : 0), seed: p.seed }, t);
+  } else { SKY.drawStar(ctx, cx, cy, p, t); starXY = [cx, cy]; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function toast(h) { const e = $('#toast'); e.innerHTML = h; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 6000); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* استئناف تلقائي */
+if (S.name) SKY.wakeLock();
+go(S.step === 'launch' && !S.launched ? 'wait' : S.step);
+</script>
+</body>
+</html>

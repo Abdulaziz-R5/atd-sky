@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سماء القاعة · الكون</title>
+<style>
+:root{--gold:#f0c878;--silver:#cdd7e8;--f:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}
+*{margin:0;box-sizing:border-box}
+html,body{height:100%;background:#000;overflow:hidden;cursor:none;font-family:var(--f);color:#ece8df}
+canvas{display:block}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000;z-index:5;cursor:default}
+#start button{font:inherit;font-size:26px;padding:18px 46px;border-radius:40px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
+#start small{color:#77736c;font-size:18px}
+#cap{position:fixed;z-index:3;left:0;right:0;bottom:12vh;text-align:center;font-size:clamp(28px,3.2vw,60px);font-weight:600;line-height:1.6;opacity:0;transition:opacity 1.6s;text-shadow:0 0 30px rgba(0,0,0,.9);pointer-events:none}
+#cap.on{opacity:1}
+.lbl{position:fixed;transform:translate(50%,0);font-size:clamp(16px,1.3vw,26px);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 1.2s;text-shadow:0 0 12px #000}
+.lbl.on{opacity:.85}
+#black{position:fixed;inset:0;background:#000;opacity:0;transition:opacity 2s;pointer-events:none}
+#black.on{opacity:1}
+#code{position:fixed;left:24px;bottom:20px;font-size:18px;color:#3d3a36;direction:ltr}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="real" style="position:fixed;inset:0;z-index:2;width:100%;height:100%;opacity:0;transition:opacity 4s;pointer-events:none"></canvas><div id="black"></div><div id="cap"></div><div id="labels"></div><div id="code"></div>
+<div id="start"><button id="go">ابدأ العرض</button><small>اسحب هذه النافذة لشاشة البروجيكتور أولًا ثم اضغط</small><small id="net"></small></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="common.js"></script>
+<script src="sound.js"></script>
+<script src="sky-data.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+const $ = s => document.querySelector(s), SID = SKY.session(), bus = new SKY.Bus(SID);
+SKY.loadAssets();
+$('#code').textContent = SID;
+bus.on('_status', st => $('#net').textContent = st === 'SUBSCRIBED' ? 'متصل ✓' : 'جاري الاتصال.. ' + st);
+
+/* ===== المشهد ===== */
+const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(innerWidth, innerHeight); document.body.prepend(R.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 1, 5000); cam.position.z = 100;
+const comp = new EffectComposer(R); comp.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .8, .5, .15); comp.addPass(bloom);
+addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); comp.setSize(innerWidth, innerHeight); });
+const ADD = { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false };
+const tex = (draw, n = 256) => { const c = document.createElement('canvas'); c.width = c.height = n; draw(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const glowTex = (rgb, k = .5) => tex((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); r.addColorStop(0, SKY.rgba(rgb, 1)); r.addColorStop(k * .3, SKY.rgba(rgb, .35)); r.addColorStop(1, SKY.rgba(rgb, 0)); g.fillStyle = r; g.fillRect(0, 0, n, n); });
+const sprite = (t, s, op = 1) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, opacity: op, ...ADD })); m.scale.set(s, s, 1); return m; };
+
+/* ٥ طبقات Parallax (تتبدل بصور جيميناي bg_1..5 إن وُجدت) */
+const layers = [];
+[[-1600, 900, 1.2, .35], [-900, 700, 1.6, .5], [-500, 0, 0, 0], [-250, 0, 0, 0], [-60, 60, 2.6, .7]].forEach(([z, n, size, op], i) => {
+  const grp = new THREE.Group(); grp.position.z = z; scene.add(grp); layers.push(grp);
+  if (n) { const r = SKY.rand(i + 11), pos = []; const span = -z * 1.4 + 200; for (let k = 0; k < n; k++) pos.push((r() - .5) * span * 1.8, (r() - .5) * span, 0);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    grp.add(new THREE.Points(geo, new THREE.PointsMaterial({ size, map: glowTex([255, 255, 255]), opacity: op, sizeAttenuation: false, ...ADD }))); }
+  new THREE.TextureLoader().load(`assets/bg/bg_${i + 1}.png`, t => { t.colorSpace = THREE.SRGBColorSpace; const h = Math.tan(Math.PI / 6) * (100 - z) * 2.4; const p = new THREE.Mesh(new THREE.PlaneGeometry(h * 16 / 9, h), new THREE.MeshBasicMaterial({ map: t, ...ADD })); grp.clear(); grp.add(p); }, undefined, () => {});
+});
+/* السديم المتنفس */
+const nebTex = glowTex([150, 115, 85], .9), neb = [];
+[[0, 0, 520, .18], [-160, 60, 380, .1], [180, -70, 420, .08]].forEach(([x, y, s, o], i) => { const m = sprite(nebTex, s, o); m.position.set(x, y, -500 + i * 40); layers[2].add(m); neb.push([m, o]); });
+const nebB = sprite(glowTex([70, 90, 140], .9), 700, .08); nebB.position.z = -300; layers[3].add(nebB);
+
+/* ===== الحالة ===== */
+const stars = {}, points = {}, labels = $('#labels'); let phase = 'entry', reading = false, endT = 0;
+const gold = SKY.GOLD, silver = SKY.SILVER, twinTex = glowTex(silver, .4), pointTex = glowTex(gold, .4);
+const starTex = d => tex((g, n) => SKY.drawStar(g, n / 2, n / 2, { color: d.color, crown: d.crown, flare: d.flare, seed: d.seed, size: n / 16, alpha: 1 }, 0), 512);
+function spot(seed) { // موضع ثابت من بصمة النجم، بلا تداخل
+  const r = SKY.rand(seed); for (let k = 0; k < 40; k++) { const x = (r() - .5) * 150, y = (r() - .5) * 72; if (Object.values(stars).every(s => Math.hypot(s.pos.x - x, s.pos.y - y) > 22)) return new THREE.Vector3(x, y, 0); }
+  return new THREE.Vector3((r() - .5) * 150, (r() - .5) * 72, 0);
+}
+function label(text, cls = '') { const e = document.createElement('div'); e.className = 'lbl ' + cls; e.textContent = text; labels.appendChild(e); requestAnimationFrame(() => e.classList.add('on')); return e; }
+const toScreen = v => { const p = v.clone().project(cam); return [(1 - (p.x * .5 + .5)) * innerWidth, (-p.y * .5 + .5) * innerHeight]; };
+function caption(t, ms = 0) { const c = $('#cap'); c.classList.remove('on'); setTimeout(() => { c.textContent = t; if (t) c.classList.add('on'); }, 500); if (ms) setTimeout(() => c.textContent === t && c.classList.remove('on'), ms); }
+
+/* نقطة ضوء لكل اسم */
+function addPoint(d) {
+  if (points[d.pid] || stars[d.pid]) return;
+  const r = SKY.rand(SKY.hash(d.pid)), m = sprite(pointTex, 4, .9); m.position.set((r() - .5) * 140, (r() - .5) * 60, 0); scene.add(m);
+  const l = label(d.name); points[d.pid] = { m, l, born: performance.now(), name: d.name }; setTimeout(() => l.classList.remove('on'), 6000);
+}
+
+/* ===== ولادة النجم: شهاب ← انفجار ← اسم ← توأم ← خيط ===== */
+const meteorTex = tex((g, n) => { const lg = g.createLinearGradient(0, n / 2, n, n / 2); lg.addColorStop(0, 'rgba(240,200,120,0)'); lg.addColorStop(1, 'rgba(255,240,210,1)'); g.fillStyle = lg; g.fillRect(0, n / 2 - 3, n, 6); }, 256);
+const burstTex = tex((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, n * .3, n / 2, n / 2, n / 2); r.addColorStop(0, 'rgba(255,220,160,0)'); r.addColorStop(.7, 'rgba(255,220,160,.8)'); r.addColorStop(1, 'rgba(255,220,160,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n); });
+function makeStar(d, animate) {
+  if (stars[d.pid]) return;
+  const p = points[d.pid]; if (p) { scene.remove(p.m); p.l.remove(); delete points[d.pid]; }
+  const pos = spot(d.seed), core = sprite(starTex(d), 0), twin = sprite(twinTex, 0), grp = new THREE.Group();
+  grp.position.copy(pos); grp.add(core, twin); scene.add(grp);
+  const s = stars[d.pid] = { d, pos, grp, core, twin, t0: animate ? performance.now() : -1e6, glow: 0, size: 26 + d.flare * 3 };
+  s.lbl = label('أنا معلّم ' + d.phrase); if (!animate) s.lbl.classList.remove('on');
+  if (animate) {
+    const met = sprite(meteorTex, 1); met.material.rotation = Math.atan2(pos.y - 70, pos.x + 120); scene.add(met); s.met = met;
+    const bur = sprite(burstTex, 0); bur.position.copy(pos); scene.add(bur); s.bur = bur;
+    setTimeout(() => s.lbl.classList.remove('on'), 7000);
+    SKY.sound.birth(d);
+  }
+  threads();
+}
+const threadsGrp = new THREE.Group(); scene.add(threadsGrp);
+function threads() { // خيط ذهبي-فضي للزميل المختار، معلّق إن لم يُطلق
+  threadsGrp.clear();
+  Object.values(stars).forEach(s => {
+    if (!s.d.choice) return; const to = stars[s.d.choice], a = s.pos;
+    const b = to ? to.pos : a.clone().add(new THREE.Vector3(Math.cos(s.d.seed) * 14, Math.sin(s.d.seed) * 8, 0));
+    const geo = new THREE.BufferGeometry().setFromPoints([a, b]); geo.setAttribute('color', new THREE.Float32BufferAttribute([...gold, ...silver].map(v => v / 255), 3));
+    threadsGrp.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, opacity: to ? .35 : .15, ...ADD })));
+  });
+}
+
+/* ===== الافتتاح: ثلاث مراحل الولادة ===== */
+let opening = null;
+function runOpening() {
+  const g = new THREE.Group(), cloud = sprite(nebTex, 120, .5), proto = sprite(glowTex([255, 170, 120]), 0), st = sprite(starTex({ color: 2, crown: 2, flare: 3, seed: 7 }), 0), tw = sprite(twinTex, 0);
+  g.add(cloud, proto, st, tw); scene.add(g); opening = { g, cloud, proto, st, tw, t0: performance.now() };
+  [[0, 'في البدء.. سحابة من الغبار والغاز'], [9000, 'تنجذب إلى قلبها.. وتشتد حرارتها'], [18000, 'ثم.. يولد نجم'], [27000, 'كثير من النجوم لا تعيش وحدها..']].forEach(([ms, t]) => setTimeout(() => caption(t), ms));
+  setTimeout(() => caption(''), 38000); setTimeout(() => { scene.remove(g); opening = null; }, 40000);
+}
+
+/* ===== المزامنة ===== */
+bus.on('join', addPoint).on('roster', d => d.list.forEach(addPoint))
+  .on('kick', d => { const p = points[d.pid]; if (p) { scene.remove(p.m); p.l.remove(); delete points[d.pid]; } })
+  .on('progress', d => { const p = points[d.pid]; if (p) p.k = d.i / d.n; })
+  .on('launch', d => { if (phase === 'blackout') setPhase('launch'); makeStar(d, true); })
+  .on('glow', d => { const s = stars[d.pid]; if (s) { s.glow = performance.now(); SKY.sound.glow(s.d); } })
+  .on('caption', d => caption(d.text || ''))
+  .on('phase', d => setPhase(d.p))
+  .on('who', () => bus.send('projector', { phase }));
+function setPhase(p) {
+  phase = p; SKY.store('proj:' + SID, { phase });
+  $('#black').classList.toggle('on', p === 'blackout');
+  if (p === 'blackout') caption('');
+  if (p === 'opening') runOpening();
+  if (p === 'journey') caption('');
+  reading = p === 'read';
+  if (p === 'read') { const big = Object.values(stars).sort((a, b) => b.d.gap - a.d.gap)[0]; if (big) big.focus = performance.now(); }
+  if (p === 'end') { endT = performance.now(); caption(''); SKY.sound.fade(); setTimeout(realSky, 8000); }
+}
+
+/* استئناف: النجوم المحفوظة */
+SKY.db.list('stars', SID).then(rows => rows.forEach(r => makeStar(r.data, false)));
+const saved = SKY.store('proj:' + SID); if (saved) setPhase(saved.phase === 'blackout' ? 'launch' : saved.phase);
+
+
+/* ===== السماء الحقيقية فوق القاعة (موقع القاعة ووقت الجلسة) =====
+ الموقع الافتراضي الرياض؛ غيّره بـ ?lat=..&lon=.. */
+const LAT = +(SKY.param().get('lat') || 24.71), LON = +(SKY.param().get('lon') || 46.67), D = Math.PI / 180;
+function altaz(ra, dec, jd) {
+  const lst = ((280.46061837 + 360.98564736629 * (jd - 2451545) + LON) % 360 + 360) % 360, H = (lst - ra) * D, d = dec * D, l = LAT * D;
+  const alt = Math.asin(Math.sin(d) * Math.sin(l) + Math.cos(d) * Math.cos(l) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H) * Math.cos(d), Math.sin(d) * Math.cos(l) - Math.cos(d) * Math.sin(l) * Math.cos(H));
+  return [alt / D, (az / D + 360) % 360];
+}
+function sunAlt(jd) { const n = jd - 2451545, L = 280.46 + .9856474 * n, g = (357.528 + .9856003 * n) * D, lam = (L + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * D, e = 23.439 * D;
+  return altaz((Math.atan2(Math.cos(e) * Math.sin(lam), Math.cos(lam)) / D + 360) % 360, Math.asin(Math.sin(e) * Math.sin(lam)) / D, jd)[0]; }
+const bvRGB = bv => bv < 0 ? [170, 195, 255] : bv < .4 ? [215, 225, 255] : bv < .8 ? [255, 244, 225] : bv < 1.2 ? [255, 214, 165] : [255, 180, 135];
+function realSky() {
+  const cv = $('#real'), g = cv.getContext('2d'), W = cv.width = innerWidth * devicePixelRatio, H = cv.height = innerHeight * devicePixelRatio, k = devicePixelRatio;
+  const jd = Date.now() / 864e5 + 2440587.5, day = sunAlt(jd) > -6, Rr = Math.min(W, H) * .48, cx = W / 2, cy = H / 2;
+  const P = (alt, az) => { const r = (90 - alt) / 90 * Rr; return [cx - r * Math.sin(az * D), cy - r * Math.cos(az * D)]; }; // منظور من تحت: الشمال فوق، الشرق يسار
+  const named = []; let sirius = null;
+  function paint(t) {
+    g.clearRect(0, 0, W, H);
+    if (day) { const sk = g.createRadialGradient(cx, cy, 0, cx, cy, Rr); sk.addColorStop(0, 'rgba(70,110,170,.35)'); sk.addColorStop(1, 'rgba(20,40,80,.15)'); g.fillStyle = sk; g.beginPath(); g.arc(cx, cy, Rr, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(205,215,232,.18)'; g.lineWidth = k; g.beginPath(); g.arc(cx, cy, Rr, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(205,215,232,.45)'; g.font = `${18 * k}px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = 'center';
+    [['شمال', 0], ['شرق', 90], ['جنوب', 180], ['غرب', 270]].forEach(([n, az]) => { const [x, y] = P(-6, az); g.fillText(n, x, y + 6 * k); });
+    named.length = 0;
+    for (const s of SKY.REAL) {
+      const [alt, az] = altaz(s[0], s[1], jd); if (alt <= 0) continue;
+      const [x, y] = P(alt, az), m = s[2], a = Math.min(1, Math.max(.08, (5.6 - m) / 4.5)) * (day ? .25 : 1) * (.85 + .15 * Math.sin(t / 700 + s[0]));
+      const r = Math.max(.6, 3.2 - m * .5) * k, c = bvRGB(s[3]);
+      g.fillStyle = SKY.rgba(c, a); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      if (s[4] && (m < 1.5 || s[5])) named.push([x, y, s[4], r]); if (s[5] === 'SIRIUS') sirius = [x, y];
+    }
+    g.fillStyle = 'rgba(240,200,120,.85)'; g.font = `${17 * k}px ${getComputedStyle(document.body).fontFamily}`;
+    if (t - t0 > 5000) named.forEach(([x, y, n, r]) => g.fillText(n, x, y - r - 8 * k)); // الأسماء العربية (المرئية فقط)
+    if (sirius && t - t0 > 10000) { g.strokeStyle = `rgba(205,215,232,${.5 + .3 * Math.sin(t / 400)})`; g.lineWidth = 1.5 * k; g.beginPath(); g.arc(sirius[0], sirius[1], 22 * k, 0, 7); g.stroke(); }
+    if (phase === 'end') requestAnimationFrame(paint);
+  }
+  const t0 = performance.now(); cv.style.opacity = 1; $('#black').classList.add('on'); $('#black').style.opacity = .85; requestAnimationFrame(paint);
+  caption(day ? 'هذه السماء فوقنا الآن..' : 'هذه السماء فوق القاعة.. الآن');
+  setTimeout(() => {
+    if (day) caption('النجوم هناك الآن.. يخفيها ضوء الشمس. مثل أثرك: موجود، وإن لم يُرَ.');
+    else if (sirius) caption('الشعرى.. ضوؤها الذي تراه الآن خرج منها قبل نحو ٨٫٦ سنوات. أثرك كذلك.. يصل بعد سنين.');
+    else caption('بعض النجوم تحت الأفق الآن.. لكنها هناك. وأثرك كذلك.');
+  }, 11000);
+}
+window.__real = realSky;
+
+/* ===== الحلقة ===== */
+const ease = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
+function loop(now) {
+  const t = now / 1000;
+  cam.position.x = Math.sin(t * .05) * 6; cam.position.y = Math.cos(t * .04) * 3;
+  if (endT) cam.position.z = 100 + ease((now - endT) / 9000) * 900; // ابتعاد الكاميرا
+  cam.lookAt(0, 0, -200);
+  neb.forEach(([m, o], i) => m.material.opacity = o * (.8 + .2 * Math.sin(t * .5 + i)));
+  Object.values(points).forEach(p => { const k = p.k || 0; p.m.material.opacity = .5 + .4 * Math.sin(t * 2 + p.born) * (k > 0 ? 1 : .3); p.m.scale.setScalar(3 + k * 5);
+    const [x, y] = toScreen(p.m.position); p.l.style.right = x + 'px'; p.l.style.top = y + 16 + 'px'; });
+  Object.values(stars).forEach(s => {
+    const e = now - s.t0, d = s.d;
+    // شهاب (0–1.5ث) ثم انفجار (1.5–2.7ث) ثم النجم ثم التوأم (4–5.5ث)
+    if (s.met) { const k = ease(e / 1500); s.met.position.set(SKY.lerp(-120, s.pos.x, k), SKY.lerp(70, s.pos.y, k), 0); s.met.scale.set(30 * (1 - k * .5), 30, 1); s.met.material.opacity = 1 - k * k; if (e > 1500) { scene.remove(s.met); s.met = null; } }
+    if (s.bur) { const k = (e - 1500) / 1200; s.bur.scale.setScalar(Math.max(0, k) * 70); s.bur.material.opacity = k < 0 ? 0 : 1 - k; if (k > 1) { scene.remove(s.bur); s.bur = null; } }
+    const born = ease((e - 1600) / 1500), glow = s.glow ? Math.max(0, 1 - (now - s.glow) / 1800) : 0;
+    const focus = reading && s.focus ? 1 + .25 * Math.sin(t * 3) : 1;
+    s.core.scale.setScalar(s.size * born * (1 + Math.sin(t * 1.3 + d.seed) * .04 + glow * .8) * focus);
+    s.core.material.opacity = born * (reading && !s.focus ? .55 : 1);
+    const tb = ease((e - 4000) / 1500), R = (6 + Math.min(4, d.gap) * 5) * tb, an = t * .5 + d.seed;
+    const wob = 1 + (d.gap < 1 ? .6 : 0); // النجم الرئيسي يتمايل قليلًا
+    s.twin.position.set(Math.cos(an) * R, Math.sin(an) * R * .5, 0); s.core.position.set(-Math.cos(an) * wob * tb, -Math.sin(an) * wob * .5 * tb, 0);
+    s.twin.scale.setScalar(5 * tb * (reading ? 1.4 : 1)); s.twin.material.opacity = tb;
+    const [x, y] = toScreen(s.pos); s.lbl.style.right = x + 'px'; s.lbl.style.top = y + s.size * 1.2 * innerHeight / 115 * .3 + 'px';
+  });
+  if (opening) { const e = now - opening.t0, o = opening;
+    o.cloud.scale.setScalar(120 * (1 - ease(e / 18000) * .8)); o.cloud.material.opacity = .5 * (1 - ease((e - 15000) / 4000));
+    o.proto.scale.setScalar(ease((e - 9000) / 8000) * 30); o.proto.material.opacity = 1 - ease((e - 18000) / 2000);
+    o.st.scale.setScalar(ease((e - 18000) / 2500) * 60);
+    const tb = ease((e - 27000) / 3000), an = t * .6; o.tw.scale.setScalar(tb * 16); o.tw.position.set(Math.cos(an) * 22 * tb, Math.sin(an) * 11 * tb, 0);
+    o.st.position.set(-Math.cos(an) * 1.5 * tb, -Math.sin(an) * .7 * tb, 0); }
+  comp.render(); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+$('#go').onclick = async () => { try { await document.documentElement.requestFullscreen(); } catch (e) {} SKY.wakeLock(); SKY.sound.unlock(); $('#start').remove(); };
+window.__sky = { stars, points, setPhase, makeStar };
+</script>
+</body>
+</html>
