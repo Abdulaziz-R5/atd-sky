@@ -34,8 +34,8 @@ input{font:inherit;font-size:18px;background:#0f1115;border:1px solid var(--line
 <section class="card" id="setup">
   <h2>السماء</h2>
   <div class="row"><div class="big" id="code">—</div><button class="pri" id="newSky">سماء جديدة</button></div>
-  <div class="row" style="margin-top:10px;align-items:flex-start"><div id="qr"></div><div><div class="st">رابط المعلمين</div><div id="link" style="direction:ltr;word-break:break-all;font-size:18px"></div>
-  <div class="row" style="margin-top:8px"><button id="copy">نسخ الرابط</button><button id="openProj">افتح الكون</button></div></div></div>
+  <div class="row" style="margin-top:10px;align-items:flex-start"><div id="qr"></div><div><div class="st">رابط المتدربين (ثابت، يدخلهم على السماء المفتوحة الآن)</div><div id="link" style="direction:ltr;word-break:break-all;font-size:18px"></div>
+  <div class="row" style="margin-top:8px"><button id="copy">نسخ الرابط</button><button id="openProj">افتح الكون</button><button id="print">اطبع بطاقة الدخول</button></div></div></div>
 </section>
 <section class="card">
   <h2>اللحظات</h2>
@@ -83,11 +83,12 @@ const roster = () => bus.send('roster', { list: Object.entries(st.roster).map(([
 /* ===== الإعداد ===== */
 function setup() {
   $('#code').textContent = SID; history.replaceState(null, '', '?s=' + SID + (SKY.param().has('local') ? '&local=1' : ''));
-  const url = new URL('phone.html?s=' + SID, location.href).href; $('#link').textContent = url;
+  SKY.setCurrent(SID); const url = SKY.TRAINEE_URL(); $('#link').textContent = url;
   $('#qr').innerHTML = ''; if (window.QRCode) new QRCode($('#qr'), { text: url, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M }); else $('#qr').textContent = 'QR';
   save(); render(); readSky();
 }
 $('#newSky').onclick = () => { if (Object.keys(st.roster).length && !window.confirm?.('فتح سماء جديدة؟ السماء الحالية تبقى محفوظة')) return; SID = newCode(); st = { roster: {}, locked: false, phase: 'entry', called: [], answers: {} }; connect(); setup(); };
+$('#print').onclick = () => window.open('print.html', '_blank');
 $('#copy').onclick = () => navigator.clipboard?.writeText($('#link').textContent);
 $('#openProj').onclick = () => window.open('projector.html?s=' + SID + (SKY.param().has('local') ? '&local=1' : ''), 'sky-projector', 'popup,width=1280,height=720');
 

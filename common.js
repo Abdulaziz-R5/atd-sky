@@ -138,6 +138,11 @@ SKY.db = {
   list: async (table, session) => { if (!SKY.online()) return []; try { const { data } = await SKY.sb().from(table).select('*').eq('session', session).order('created_at'); return data || []; } catch (e) { return []; } },
 };
 
+/* السماء الحالية: رابط ثابت للمتدربين بدون رمز */
+SKY.setCurrent = code => SKY.db.put('current_sky', { k: 'main', session: code, updated_at: new Date().toISOString() }, 'k');
+SKY.getCurrent = async () => { if (!SKY.online()) return null; try { const { data } = await SKY.sb().from('current_sky').select('session').eq('k', 'main').maybeSingle(); return data?.session || null; } catch (e) { return null; } };
+SKY.TRAINEE_URL = () => new URL('s/', location.href.replace(/[^/]*$/, '')).href;
+
 /* ===== الحفظ والاستئناف ===== */
 SKY.store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem('sky:' + k) || 'null') : localStorage.setItem('sky:' + k, JSON.stringify(v));
 SKY.wakeLock = async () => { try { const l = await navigator.wakeLock?.request('screen'); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && SKY.wakeLock(), { once: true }); return l; } catch (e) {} };

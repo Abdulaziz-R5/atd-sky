@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سماء القاعة · بطاقة الدخول</title>
+<style>
+@page{size:A4;margin:0}*{margin:0;box-sizing:border-box}
+body{font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;background:#888;color:#ece8df}
+.card{width:210mm;height:297mm;margin:auto;background:#05060a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9mm;text-align:center;padding:20mm;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(150,115,85,.25),transparent 55%)}
+h1{font-size:44px;color:#f0c878;position:relative}.sub{font-size:22px;color:#b9b4aa;line-height:1.8;position:relative}
+#qr{background:#fff;padding:7mm;border-radius:6mm;position:relative}
+.url{direction:ltr;font-size:20px;color:#cdd7e8;position:relative}
+.steps{font-size:20px;line-height:2;color:#ece8df;position:relative}
+.bar{position:fixed;top:10px;left:10px}@media print{.bar{display:none}body{background:#05060a}}
+button{font:inherit;font-size:18px;padding:10px 20px;border-radius:10px;border:0;background:#f0c878}
+</style></head><body>
+<div class="bar"><button onclick="print()">طباعة</button></div>
+<div class="card">
+  <h1>سماء القاعة</h1>
+  <div class="sub">كل نجم يبدأ باسم</div>
+  <div id="qr"></div>
+  <div class="url" id="url"></div>
+  <div class="steps">١. امسح الرمز بكاميرا جوالك<br>٢. اكتب اسمك الأول فقط<br>٣. ارفع رأسك.. وانتظر نجمك</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const u = new URL('s/', location.href.replace(/[^/]*$/, '')).href;
+document.getElementById('url').textContent = u.replace(/^https?:\/\//, '');
+new QRCode(document.getElementById('qr'), { text: u, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+</script>
+</body></html>
