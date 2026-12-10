@@ -158,7 +158,7 @@ function setPhase(p) {
 }
 
 /* استئناف: النجوم المحفوظة */
-SKY.isClosed(SID).then(c => c && setTimeout(() => caption('انتهى وقت النشاط.. شكرًا لكل نجم أضاء سماءنا الليلة 🌙'), 3000));
+SKY.isClosed(SID).then(c => { if (!c) return; $('#start')?.remove(); SKY.closedScreen('انتهى وقت النشاط الساعة ١٠ مساءً، وكان ممتعًا للغاية بمشاركتكم.<br>شكرًا على تجاوبكم الجميل في نشاطنا الافتتاحي «سماء القاعة».<br>كل نجم أضاء معنا الليلة صنع جزءًا من هذه السماء ✨<br>نلتقي قريبًا.. تحت سماء أوسع.', 'assets/final.jpg'); });
 SKY.db.list('stars', SID).then(rows => rows.forEach(r => makeStar(r.data, false)));
 const saved = SKY.store('proj:' + SID); if (saved) setPhase(saved.phase === 'blackout' ? 'launch' : saved.phase);
 
