@@ -289,6 +289,7 @@ function showWait() {
   SKY.db.put('answers', { session: SID, anon: S.anon, data: { answers: ans.answers, perfect: ans.perfect } }, 'session,anon');
   bus.send('ready', { pid: S.pid, anon: S.anon, answers: Object.fromEntries(Object.entries(S.a).filter(([k]) => k != 9).map(([k, x]) => [k, { v: x.v, t: x.t }])), perfect: PERFECT() });
   if (DEMO || auto) setTimeout(() => S.step === 'wait' && go('launch'), 2500);
+  clearInterval(window._rt); window._rt = setInterval(() => { if (S.step !== 'wait') return clearInterval(window._rt); bus.send('join', { pid: S.pid, name: S.name, t: S.joinT }); bus.send('ready', { pid: S.pid, anon: S.anon, answers: {}, perfect: false }); }, 5000);
 }
 function starParams() {
   const v = id => (live && live.q === id && live.v != null) ? live.v : (S.a[id]?.v ?? null);
