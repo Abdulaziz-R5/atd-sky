@@ -4,7 +4,7 @@
 <style>
 *{margin:0;box-sizing:border-box}
 html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;color:#ece8df}
-canvas{position:fixed;inset:0;width:100%;height:100%}
+canvas{position:fixed;inset:0;width:100%;height:100%;mix-blend-mode:screen}
 .w{position:fixed;left:0;right:0;bottom:0;padding:28px 22px calc(env(safe-area-inset-bottom) + 30px);text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.82) 32%);display:flex;flex-direction:column;align-items:center;gap:10px}
 .w>*{opacity:0;transform:translateY(12px);animation:in 1.6s ease forwards}
 @keyframes in{to{opacity:1;transform:none}}
@@ -12,7 +12,9 @@ h1{font-size:clamp(28px,5vw,44px);color:#f0c878;text-shadow:0 0 30px rgba(240,20
 p{font-size:clamp(18px,2.4vw,22px);line-height:1.9;color:#d6d1c6;max-width:680px}
 .cta{font-size:19px;color:#cdd7e8;border:1px solid rgba(205,215,232,.35);border-radius:30px;padding:8px 22px;margin-top:6px}
 </style></head><body>
+<video id="v" src="assets/alula.mp4" poster="assets/final.jpg" autoplay muted loop playsinline preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover"></video>
 <canvas id="c"></canvas>
+<div id="sub" style="position:fixed;top:calc(env(safe-area-inset-top) + 22px);left:0;right:0;text-align:center;font-size:clamp(18px,2.4vw,24px);line-height:1.8;color:#f3eee4;text-shadow:0 0 18px #000,0 0 4px #000;opacity:0;transition:opacity 1.4s;padding:0 18px"></div>
 <div class="w">
   <h1 style="animation-delay:1.2s">🌙 شكرًا من القلب</h1>
   <p style="animation-delay:2.6s">انتهى وقت النشاط الساعة ١٠ مساءً، وكان ممتعًا للغاية بمشاركتكم.<br>شكرًا على تجاوبكم الجميل في نشاطنا الافتتاحي «سماء القاعة».<br>كل نجم أضاء معنا الليلة صنع جزءًا من هذه السماء ✨</p>
@@ -26,34 +28,39 @@ const cv = document.getElementById('c'), g = cv.getContext('2d');
 let W, H, D; const fit = () => { D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; g.setTransform(D, 0, 0, D, 0, 0); };
 addEventListener('resize', fit); fit();
 const bg = [1, 2, 3, 4, 5].map(i => { const im = new Image(); im.src = `assets/bg/bg_${i}.png`; return im; });
+const vid = document.getElementById('v'), subEl = document.getElementById('sub'); let subK = '';
+// تسلسل الخاتمة: ليل النجوم ← الفجر ← الشمس تعبر الصخرة (الأثر الخفي)
+function sub(vt) { const k = vt < 1 ? '' : vt < 8 ? 'a' : vt < 10.5 ? '' : vt < 17.5 ? 'b' : ''; if (k === subK) return; subK = k; subEl.style.opacity = 0;
+  setTimeout(() => { subEl.innerHTML = k === 'a' ? 'كل نجم أضاء معنا الليلة.. صار جزءًا من هذه السماء' : k === 'b' ? 'والنجوم لم تختفِ مع الشروق..<br>يخفيها ضوء الشمس، مثل أثرك: موجود، وإن لم يُرَ' : ''; if (k) subEl.style.opacity = 1; }, 700); }
 const r = SKY.rand(2026), PH = ['يُشعل الفضول', 'يصنع الأسئلة', 'يبني مع غيره', 'يتعلّم كل يوم', 'يترك أثرًا'];
 // ١٥ نجمًا تخيليًا في النصف العلوي، يولد كل نجم بعد الآخر
-const stars = Array.from({ length: 15 }, (_, k) => ({ x: .1 + r() * .8, y: .08 + r() * .5, color: Math.floor(r() * 5), crown: Math.floor(r() * 5), flare: 1 + Math.floor(r() * 4), seed: 1000 + k * 7919, gap: Math.floor(r() * 4), born: 1.2 + k * 1.1, ph: PH[k % 5] }));
+const stars = Array.from({ length: 15 }, (_, k) => ({ x: .1 + r() * .8, y: .1 + r() * .34, color: Math.floor(r() * 5), crown: Math.floor(r() * 5), flare: 1 + Math.floor(r() * 4), seed: 1000 + k * 7919, gap: Math.floor(r() * 4), born: 1 + k * .42, ph: PH[k % 5] }));
 const links = stars.map((s, i) => i ? stars.slice(0, i).reduce((m, o) => Math.hypot(o.x - s.x, o.y - s.y) < Math.hypot(m.x - s.x, m.y - s.y) ? o : m, stars[0]) : null);
 const dust = Array.from({ length: 160 }, () => [r(), r(), r() * 1.3 + .3, r() * 6]);
 let meteor = null, nextMet = 3;
 const e3 = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
 function frame(ms) {
   const t = ms / 1000, S = Math.min(W, H);
-  g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.clearRect(0, 0, W, H); const vt = vid.readyState > 1 ? vid.currentTime : 0, night = vid.readyState > 1 ? Math.max(0, Math.min(1, (10 - vt) / 3)) : 1; g.globalAlpha = 1;
+  sub(vt); const tt = vid.readyState > 1 ? vt : t;
   // خلفيات بطبقات تتحرك بسرعات مختلفة (Parallax)
   g.globalCompositeOperation = 'lighter';
-  bg.forEach((im, i) => { if (!im.complete || !im.naturalWidth) return; const k = 1.12 + i * .02, w = Math.max(W, H * 16 / 9) * k, h = w * 9 / 16, dx = Math.sin(t * .03 + i) * (6 + i * 5), dy = Math.cos(t * .025 + i) * (4 + i * 3);
+  if (night > 0 && vid.readyState < 2) bg.forEach((im, i) => { if (!im.complete || !im.naturalWidth) return; const k = 1.12 + i * .02, w = Math.max(W, H * 16 / 9) * k, h = w * 9 / 16, dx = Math.sin(t * .03 + i) * (6 + i * 5), dy = Math.cos(t * .025 + i) * (4 + i * 3);
     g.globalAlpha = i === 3 ? .75 + .25 * Math.sin(t * .4) : .9; g.drawImage(im, (W - w) / 2 + dx, (H - h) / 2 + dy, w, h); });
   g.globalAlpha = 1;
-  dust.forEach(([x, y, s, p]) => { g.fillStyle = `rgba(240,200,120,${.18 + .18 * Math.sin(t * 1.2 + p)})`; g.fillRect((x * W + t * 4 * s) % W, (y * H - t * 2 * s + H) % H, s, s); });
+  dust.forEach(([x, y, s, p]) => { g.fillStyle = `rgba(240,200,120,${(.18 + .18 * Math.sin(t * 1.2 + p)) * night})`; g.fillRect((x * W + t * 4 * s) % W, (y * H - t * 2 * s + H) % H, s, s); });
   // خطوط الكوكبة تُرسم تدريجيًا
-  stars.forEach((s, i) => { const l = links[i]; if (!l) return; const k = e3((t - s.born - 1.5) / 1.8); if (k <= 0) return;
-    const ax = s.x * W, ay = s.y * H, bx = l.x * W, by = l.y * H; g.strokeStyle = `rgba(240,200,120,${.22 * k})`; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * k, ay + (by - ay) * k); g.stroke(); });
+  stars.forEach((s, i) => { const l = links[i]; if (!l) return; const k = e3((tt - s.born - 1.5) / 1.8); if (k <= 0) return;
+    const ax = s.x * W, ay = s.y * H, bx = l.x * W, by = l.y * H; g.strokeStyle = `rgba(240,200,120,${.22 * k * night})`; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * k, ay + (by - ay) * k); g.stroke(); });
   // النجوم: موجة ولادة ثم تنفس، والتوأم الفضي يدور
-  stars.forEach(s => { const e = t - s.born; if (e < 0) return; const x = s.x * W, y = s.y * H, b = e3(e / 1.4), sz = S * (.016 + s.flare * .003);
+  stars.forEach(s => { const e = tt - s.born; if (e < 0) return; const x = s.x * W, y = s.y * H, b = e3(e / 1.4), sz = S * (.011 + s.flare * .002);
     if (e < 2.2) { const k = e / 2.2; g.strokeStyle = `rgba(255,228,180,${.5 * (1 - k)})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, sz * 2 + k * S * .12, 0, 7); g.stroke(); }
-    const hg = g.createRadialGradient(x, y, 0, x, y, sz * 3.2); hg.addColorStop(0, `rgba(240,190,110,${.16 * b})`); hg.addColorStop(1, 'rgba(240,190,110,0)'); g.fillStyle = hg; g.beginPath(); g.arc(x, y, sz * 3.2, 0, 7); g.fill();
+    const hg = g.createRadialGradient(x, y, 0, x, y, sz * 3.2); hg.addColorStop(0, `rgba(240,190,110,${.16 * b * night})`); hg.addColorStop(1, 'rgba(240,190,110,0)'); g.fillStyle = hg; g.beginPath(); g.arc(x, y, sz * 3.2, 0, 7); g.fill();
     const an = t * .5 + s.seed, R = (sz * 1.6 + s.gap * sz * .7) * e3((e - 1.6) / 1.5), wob = R ? 1.5 : 0;
-    SKY.drawStar(g, x - Math.cos(an) * wob, y - Math.sin(an) * wob * .5, { color: s.color, crown: s.crown, flare: s.flare, seed: s.seed, size: sz * b * (1 + .05 * Math.sin(t * 1.3 + s.seed)), alpha: b }, t);
-    if (R) SKY.drawStar(g, x + Math.cos(an) * R, y + Math.sin(an) * R * .5, { twin: true, size: sz * .32, seed: s.seed, alpha: e3((e - 1.6) / 1.5) }, t); });
+    SKY.drawStar(g, x - Math.cos(an) * wob, y - Math.sin(an) * wob * .5, { color: s.color, crown: s.crown, flare: s.flare, seed: s.seed, size: sz * b * (1 + .05 * Math.sin(t * 1.3 + s.seed)), alpha: b * night }, t);
+    if (R) SKY.drawStar(g, x + Math.cos(an) * R, y + Math.sin(an) * R * .5, { twin: true, size: sz * .32, seed: s.seed, alpha: e3((e - 1.6) / 1.5) * night }, t); });
   // شهاب بين حين وآخر
-  if (t > nextMet && !meteor) { meteor = { t0: t, x: r() * W * .6 + W * .3, y: r() * H * .25 }; nextMet = t + 4 + r() * 5; }
+  if (t > nextMet && !meteor && night > .5) { meteor = { t0: t, x: r() * W * .6 + W * .3, y: r() * H * .25 }; nextMet = t + 4 + r() * 5; }
   if (meteor) { const k = (t - meteor.t0) / 1.2; if (k > 1) meteor = null; else { const x = meteor.x - k * W * .35, y = meteor.y + k * H * .22, lg = g.createLinearGradient(x, y, x + 120, y - 75);
     lg.addColorStop(0, `rgba(255,240,210,${1 - k})`); lg.addColorStop(1, 'rgba(240,200,120,0)'); g.strokeStyle = lg; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 120, y - 75); g.stroke(); } }
   requestAnimationFrame(frame);
