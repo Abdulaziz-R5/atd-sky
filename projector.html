@@ -97,7 +97,7 @@ function makeStar(d, animate) {
   const pos = spot(d.seed), core = sprite(starTex(d), 0), twin = sprite(twinTex, 0), grp = new THREE.Group();
   grp.position.copy(pos); grp.add(core, twin); scene.add(grp);
   const halo = sprite(haloTex, 0); grp.add(halo); grp.children.unshift(grp.children.pop());
-  const s = stars[d.pid] = { d, pos, grp, core, twin, halo, t0: animate ? performance.now() : -1e6, glow: 0, size: 46 + d.flare * 5, order: Object.keys(stars).length };
+  const s = stars[d.pid] = { d, pos, grp, core, twin, halo, t0: animate ? performance.now() : -1e6, glow: 0, size: 26 + d.flare * 3, order: Object.keys(stars).length };
   s.lbl = label('أنا معلّم ' + d.phrase); if (!animate) s.lbl.classList.remove('on');
   if (animate) {
     const met = sprite(meteorTex, 1); met.material.rotation = Math.atan2(pos.y - 70, pos.x + 120); scene.add(met); s.met = met;
