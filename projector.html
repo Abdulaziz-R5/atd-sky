@@ -158,7 +158,7 @@ function setPhase(p) {
 }
 
 /* استئناف: النجوم المحفوظة */
-SKY.isClosed(SID).then(c => c && setTimeout(() => caption('شكرًا لكل نجم أضاء سماءنا الليلة 🌙 تجاوبكم ومشاركتكم صنعت هذه السماء'), 3000));
+SKY.isClosed(SID).then(c => c && setTimeout(() => caption('انتهى وقت النشاط.. شكرًا لكل نجم أضاء سماءنا الليلة 🌙'), 3000));
 SKY.db.list('stars', SID).then(rows => rows.forEach(r => makeStar(r.data, false)));
 const saved = SKY.store('proj:' + SID); if (saved) setPhase(saved.phase === 'blackout' ? 'launch' : saved.phase);
 
