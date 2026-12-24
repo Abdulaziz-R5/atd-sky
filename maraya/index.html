@@ -58,6 +58,7 @@ input[type=range]{width:100%;accent-color:#f2b45a;margin:18px 0 6px}
 <audio id="mu" src="music2.mp3" preload="auto" loop></audio>
 <audio id="v2" data-late="1" preload="metadata" src="v2b.mp3" preload="auto"></audio><audio id="v3" data-late="1" preload="metadata" src="v3e.mp3" preload="auto"></audio><audio id="v7" data-late="1" preload="metadata" src="v7c.mp3" preload="auto"></audio><audio id="v8" data-late="1" preload="metadata" src="v8b.mp3" preload="auto"></audio><audio id="v9" data-late="1" preload="metadata" src="v9.mp3" preload="auto"></audio>
 <audio id="n1" data-late="1" preload="metadata" src="n1.mp3" preload="auto"></audio><audio id="n2" data-late="1" preload="metadata" src="n2.mp3" preload="auto"></audio><audio id="n3" data-late="1" preload="metadata" src="n3.mp3" preload="auto"></audio><audio id="n4" data-late="1" preload="metadata" src="n4.mp3" preload="auto"></audio><audio id="n5" data-late="1" preload="metadata" src="n5.mp3" preload="auto"></audio>
+<audio id="vp" playsinline preload="auto"></audio>
 <audio id="intro" src="intro.mp3" preload="auto"></audio>
 <audio id="v1" src="v1e.mp3" preload="auto"></audio>
 
@@ -184,8 +185,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let cur=null;
 // one voice at a time; resolves when finished
 function say(id){return new Promise(res=>{
-  if(cur&&cur.id!==id){cur.pause();cur.onended=null;}
-  const a=$(id),m=$('mu'); cur=a; a.muted=false; m.volume=.14; try{a.currentTime=0;}catch(e){}
+  if(cur){cur.onended=null;}
+  const src=$(id).getAttribute('src'),a=$('vp'),m=$('mu'); if(a.getAttribute('src')!==src){a.src=src;} cur=a; a.muted=false; m.volume=.14; try{a.currentTime=0;}catch(e){}
   let done=false; const fin=()=>{if(done)return;done=true;clearInterval(w);m.volume=.32;if(cur===a)cur=null;res();};
   a.onended=fin; a.onerror=fin;
   const go=()=>{const p=a.play(); if(p&&p.catch)p.catch(()=>setTimeout(()=>{const q=a.play(); q&&q.catch&&q.catch(()=>{});},350));};
@@ -203,7 +204,7 @@ function BG(src){
   const i=new Image(); i.onload=()=>{$('dimc').style.opacity=0;n.src=src;n.style.zIndex=3;f.style.zIndex=2;n.style.opacity=1;front=nxt;setTimeout(()=>{if(front!==f.id)f.style.opacity=0;},2300);}; i.src=src;
 }
 ['four_0','four_1','four_2','four_3','four_4','four_ak','fifth4','fifth','reveal','all'].forEach(n=>{const i=new Image();i.src=n+'.jpg';});
-async function sayS(id,box){const ls=[...$(box).querySelectorAll('.ln')];ls.forEach(l=>l.classList.remove('on'));const a=$(id);const t=setInterval(()=>ls.forEach(l=>{if(!a.paused&&a.currentTime>=+l.dataset.t)l.classList.add('on');}),40);await say(id);clearInterval(t);ls.forEach(l=>l.classList.add('on'));}
+async function sayS(id,box){const ls=[...$(box).querySelectorAll('.ln')];ls.forEach(l=>l.classList.remove('on'));const a=$('vp');const t=setInterval(()=>ls.forEach(l=>{if(!a.paused&&a.currentTime>=+l.dataset.t)l.classList.add('on');}),40);await say(id);clearInterval(t);ls.forEach(l=>l.classList.add('on'));}
 const open_=id=>$(id).classList.remove('hide'), close_=id=>$(id).classList.add('hide');
 const lock=el=>el.classList.add('wait'), unlock=el=>el.classList.remove('wait');
 async function go(from,to){document.querySelectorAll('.layer').forEach(l=>l.classList.add('hide'));await sleep(700);await (S[to]||(async()=>open_(to)))();}
@@ -213,7 +214,7 @@ document.querySelectorAll('.card').forEach(c=>{const o=c.querySelectorAll('.opt'
   o.forEach((b,i)=>b.onclick=()=>{o.forEach(x=>x.classList.remove('sel'));b.classList.add('sel');c.dataset.pick=i;nx&&nx.classList.remove('hide');});});
 $('rg').oninput=e=>$('pv').textContent=ar(e.target.value)+'٪';
 
-(function(){let d=null;try{if(location.search.includes('reset=1'))localStorage.removeItem('maraya_done');d=JSON.parse(localStorage.getItem('maraya_done')||'null');}catch(e){}
+(function(){let d=null;try{if(location.search.includes('reset=1')||location.search.includes('k=shr-maraya'))localStorage.removeItem('maraya_done');d=JSON.parse(localStorage.getItem('maraya_done')||'null');}catch(e){}
   if(d){close_('start'); BG('all.jpg'); $('ltx').innerHTML=d.l; open_('lt'); const nb=$('lt').querySelector('.next'); nb.textContent='الختام'; nb.onclick=()=>{close_('lt'); open_('cl'); document.querySelectorAll('#cl .ln').forEach(l=>l.classList.add('on')); if(d.w) setTimeout(()=>addW(d.w,true),800);};}})();
 (function(){const N=[['صوت المطر','إيقاعٌ يطمئن القلب'],['نسيم الفجر','بدايةٌ هادئة لكل يوم'],['ظلّ النخلة','مأوى لمن أتعبه الطريق'],['نجمة الشمال','دليلُ من ضلّ الطريق'],['ضوء القنديل','يكفي ليرى من حوله'],['غيمة الصيف','عطاءٌ يأتي في وقته'],['جذر السدرة','ثباتٌ لا يراه أحد'],['شمس الضحى','دفءٌ بلا ضجيج'],['ندى الصباح','أثرٌ خفيف… لكنه يُحيي'],['رمل العلا','ذاكرةٌ تحفظ كل خطوة'],['صدى الوادي','يُعيد الصوت أجمل'],['قمر الليل','نورٌ في أشد العتمة'],['بئر الماء','عمقٌ يروي من يقترب'],['جبل الطويق','صبرٌ يحمل الكثير'],['زهرة البر','جمالٌ ينبت حيث لا يُتوقع'],['مصباح الدرب','يسبق الخطى بخطوة'],['ريح الشمال','تُجدّد ما ركد'],['نبع الواحة','حياةٌ في قلب الصحراء'],['فجر جديد','وعدٌ بأن الغد أجمل'],['شجرة الغاف','ظلٌّ واسعٌ لا يسأل']];
   let k=null;try{k=localStorage.getItem('maraya_pn');}catch(e){} if(k===null||!N[k]){k=Math.floor(Math.random()*N.length);try{localStorage.setItem('maraya_pn',k);}catch(e){}}
@@ -223,7 +224,7 @@ $('rg').oninput=e=>$('pv').textContent=ar(e.target.value)+'٪';
   const done=()=>{b.disabled=false;b.style.opacity=1;b.textContent=t;};
   Promise.race([Promise.all([ready($('op')),ready($('intro')),ready($('mu')),ready($('v1'))]),sleep(20000)]).then(done);})();
 $('go').onclick=async()=>{ if($('go').disabled) return;
-  close_('start'); document.querySelectorAll('audio').forEach(a=>{if(a.id!=='mu'){a.muted=true;a.play().then(()=>{if(cur!==a){a.pause();a.currentTime=0;}a.muted=false;}).catch(()=>{a.muted=false;});}}); const op=$('op'),mu=$('mu'); op.play(); mu.volume=0; mu.play();
+  close_('start'); { const vp=$('vp'); vp.src=$('intro').getAttribute('src'); vp.muted=true; const pp=vp.play(); pp&&pp.then(()=>{ if(cur!==vp){vp.pause();vp.currentTime=0;} vp.muted=false; }).catch(()=>{vp.muted=false;}); document.querySelectorAll('audio[data-late]').forEach(a=>{a.preload='auto';}); } const op=$('op'),mu=$('mu'); op.play(); mu.volume=0; mu.play();
   for(let v=0;v<=.32;v+=.02){mu.volume=v;await sleep(100);}
   { const t=setInterval(()=>{ if(op.currentTime>=2.5){clearInterval(t); say('intro'); } },100); }
   op.onended=async()=>{BG('four_0.jpg');op.style.opacity=0;
@@ -286,7 +287,7 @@ const S={
   BG('four_0.jpg'); await sleep(3500);           // everything goes dark
   BG('reveal.jpg'); await sleep(2800);            // the last chair lights alone
   open_('rv'); await sleep(400); await sayS('n3','rv');
-  await sleep(900); { const a=$('n4'); const t=setInterval(()=>{if(!a.paused&&a.currentTime>=0.25){$('mirror').style.opacity=1;clearInterval(t);}},60); await say('n4'); clearInterval(t); $('mirror').style.opacity=1; }
+  await sleep(900); { const a=$('vp'); const t=setInterval(()=>{if(!a.paused&&a.currentTime>=0.25){$('mirror').style.opacity=1;clearInterval(t);}},60); await say('n4'); clearInterval(t); $('mirror').style.opacity=1; }
   await sleep(6000);                              // silence
   $('pred').innerHTML=`توقعتَ ${ar($('rg').value)}٪… والحقيقة: <b style="color:#ffd89a">${ar(41)}٪</b> من زملائك تذكّروا طالبًا صامتًا.`; $('pred').style.opacity=1;
   await sleep(3500); const f=$('fr').value.trim(); if(f){$('mine').textContent='وأنت تذكّرت: «'+f+'»';$('mine').style.opacity=1;await sleep(3000);}
@@ -304,7 +305,7 @@ const S={
   $('ltx').innerHTML=letter(+($('q1').querySelector('.card').dataset.pick??1),+($('q2').querySelector('.card').dataset.pick??1),DEC,MYW);
   const c=$('lt').querySelector('.card'), nb=c.querySelector('.next'); c.style.opacity=0; nb.classList.add('hide');
   $('wall').querySelectorAll('span').forEach(x=>x.style.opacity=.25);
-  step(0); try{localStorage.setItem('maraya_done',JSON.stringify({w:MYW,l:$('ltx').innerHTML}));}catch(e){} open_('lt'); await say('v8'); c.style.transition='opacity 2s'; c.style.opacity=1; await sleep(20000); nb.classList.remove('hide');
+  step(0); try{if(!location.search.includes('k=shr-maraya'))localStorage.setItem('maraya_done',JSON.stringify({w:MYW,l:$('ltx').innerHTML}));}catch(e){} open_('lt'); await say('v8'); c.style.transition='opacity 2s'; c.style.opacity=1; await sleep(20000); nb.classList.remove('hide');
  },
  async cl(){ step(0); BG('all.jpg'); $('wall').querySelectorAll('span').forEach(x=>x.style.opacity=.35); open_('cl'); await sleep(1500); await sayS('v9','cl'); }
 };
