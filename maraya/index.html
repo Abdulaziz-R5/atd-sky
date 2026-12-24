@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مرايا</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:#fff;font-family:'IBM Plex Sans Arabic',sans-serif;overflow:hidden}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 2s;background:#000}
+.layer{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6vw;transition:opacity .8s}
+.hide{opacity:0!important;pointer-events:none}
+#hall:not(.hide){opacity:1!important}
+h1{font-family:Amiri;font-size:clamp(48px,12vw,110px);text-shadow:0 0 30px #000}
+.sub{color:#f3dfb4;font-size:clamp(16px,4vw,24px);margin-top:6px;text-shadow:0 0 12px #000}
+.btn{margin-top:28px;background:#f2b45a;color:#1a1206;border:0;border-radius:40px;padding:14px 34px;font:600 18px 'IBM Plex Sans Arabic';cursor:pointer}
+.name{margin-top:22px;background:rgba(8,10,26,.72);border:1px solid rgba(242,180,90,.5);border-radius:16px;padding:14px 22px;text-align:center;font-size:15px;line-height:1.7}
+.name b{display:block;font-family:Amiri;font-size:28px;color:#ffd89a}
+.card{max-width:560px!important;background:rgba(8,10,26,.82);backdrop-filter:blur(6px);border:1px solid rgba(242,180,90,.35);border-radius:18px;padding:22px;max-width:520px;width:100%}
+.q{font-size:clamp(17px,4.5vw,21px);font-weight:600;line-height:1.7;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:right;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:12px 14px;margin:7px 0;font:16px 'IBM Plex Sans Arabic';cursor:pointer;transition:.25s}
+.opt.sel{background:rgba(242,180,90,.22);border-color:#f2b45a}
+.tag{font-size:13px;color:#f2b45a;margin-bottom:6px}
+.done{margin-top:16px;color:#c9c3dc;font-size:14px;text-align:center}
+.free{width:100%;margin-top:10px;background:rgba(255,255,255,.06);border:1px dashed rgba(242,180,90,.5);border-radius:12px;padding:12px;color:#fff;font:16px 'IBM Plex Sans Arabic'}
+.next{display:block;margin:16px auto 0;background:#f2b45a;color:#1a1206;border:0;border-radius:30px;padding:11px 30px;font:600 16px 'IBM Plex Sans Arabic';cursor:pointer}
+input[type=range]{width:100%;accent-color:#f2b45a;margin:18px 0 6px}
+.big{font-family:Amiri;font-size:46px;color:#ffd89a;text-align:center}
+.row4{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px;width:100%}
+.st{background:rgba(8,10,26,.85);border:1px solid rgba(242,180,90,.35);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.6;opacity:0;transform:translateY(10px);transition:1s}
+.st.on{opacity:1;transform:none}.st b{color:#ffd89a;font-size:16px}.st .u{color:#d8cfb8;font-family:Amiri;font-size:15px;margin-top:4px}
+.st.pick{border-color:#f2b45a;box-shadow:0 0 18px rgba(242,180,90,.4)}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}.bar i{display:block;height:10px;background:#f2b45a;border-radius:6px;transition:width 1.5s}.bar span{min-width:34px;color:#ffd89a}
+.story{font-family:Amiri;font-size:clamp(18px,4.6vw,22px);line-height:1.9;text-align:center}
+.wall{position:fixed;inset:0;pointer-events:none}.wall span{position:absolute;font-family:Amiri;color:#ffe9c2;text-shadow:0 0 14px rgba(242,180,90,.8);opacity:0;transition:opacity 1.5s}
+.wall .star{transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:0;color:#fff3dc;font-family:Amiri;animation:tw 3.2s ease-in-out infinite}
+.wall .star b{font-weight:700;text-shadow:0 0 14px rgba(242,180,90,.9);transition:transform 3.5s cubic-bezier(.5,0,.3,1),opacity 3.5s ease-in,max-height 3.5s;max-height:2em;transform-origin:50% 100%}
+.wall .star.gone b{transform:scale(.05);opacity:0;max-height:0}
+.wall .star i{opacity:0;transition:opacity 2s 1.8s;display:block;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #fff,0 0 16px 5px rgba(255,216,154,.75)}
+.wall .star.mine{color:#ffd89a}.wall .star.mine i{width:8px;height:8px;box-shadow:0 0 10px 3px #fff,0 0 26px 9px rgba(242,180,90,.9)}
+.wall .star.gone i{opacity:1}
+@keyframes tw{0%,100%{filter:brightness(1)}50%{filter:brightness(.55)}}
+.letter{font-family:Amiri;font-size:clamp(17px,4.3vw,20px);line-height:2;color:#efe3c8}
+.small{font-size:12px;color:#9aa0c8;margin-top:10px;text-align:center}
+.bgi{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2.2s ease}
+@media (max-aspect-ratio:3/2){.bgi{object-fit:contain;object-position:50% 72%}}
+.layer{z-index:10;justify-content:flex-start;padding-top:9vh}#start,#cl{justify-content:center;padding-top:6vw}.bgi{z-index:2}.wall{z-index:9}
+.next.gated,#wwb.gated{opacity:.5;pointer-events:none;position:relative;overflow:hidden}
+.next.gated::after,#wwb.gated::after{content:'';position:absolute;right:0;bottom:0;height:3px;width:0;background:#fff3c4;border-radius:3px}
+.next.run::after,#wwb.run::after{width:100%;transition:width var(--gt) linear}
+.wait{opacity:.0;pointer-events:none;transition:opacity .8s}
+.ln{opacity:0;transition:opacity .35s}.ln.on{opacity:1}
+#dec .card{max-width:560px;margin:0 auto;align-self:center}
+#dec .story{font-size:clamp(16px,3.6vw,19px);line-height:1.7}#dec .opt{padding:9px 12px;margin:5px 0;font-size:15px}
+
+</style></head><body>
+<video id="op" src="opening5.mp4" playsinline muted preload="auto"></video>
+<div id="dimc" style="position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 58%,rgba(0,0,0,.6) 66%,rgba(0,0,0,.7) 100%);opacity:0;transition:opacity 2s"></div>
+<img id="bgA" class="bgi"><img id="bgB" class="bgi">
+<audio id="mu" src="music2.mp3" preload="auto" loop></audio>
+<audio id="v2" src="v2b.mp3" preload="auto"></audio><audio id="v3" src="v3e.mp3" preload="auto"></audio><audio id="v7" src="v7c.mp3" preload="auto"></audio><audio id="v8" src="v8b.mp3" preload="auto"></audio><audio id="v9" src="v9.mp3" preload="auto"></audio>
+<audio id="n1" src="n1.mp3" preload="auto"></audio><audio id="n2" src="n2.mp3" preload="auto"></audio><audio id="n3" src="n3.mp3" preload="auto"></audio><audio id="n4" src="n4.mp3" preload="auto"></audio><audio id="n5" src="n5.mp3" preload="auto"></audio>
+<audio id="intro" src="intro.mp3" preload="auto"></audio>
+<audio id="v1" src="v1e.mp3" preload="auto"></audio>
+
+<div id="step" style="position:fixed;top:14px;left:0;right:0;text-align:center;z-index:20;pointer-events:none;opacity:0;transition:opacity .8s"><span style="background:rgba(8,10,26,.7);border:1px solid rgba(242,180,90,.4);border-radius:20px;padding:5px 16px;font-size:14px;color:#f2b45a"></span></div>
+<div id="start" class="layer">
+ <h1>مرايا</h1><div class="sub">نرى أنفسنا من الداخل</div>
+ <div class="name">اسمك المستعار اليوم<b>صوت المطر</b>بهذا الاسم تظهر كلمتك لزملائك</div>
+ <button class="btn" id="go">ضع السماعة… ثم ابدأ</button>
+</div>
+
+<div id="q1" class="layer hide"><div class="card">
+ 
+ <div class="q">تذكّر طالبًا مرّ بك، كان يعرف أكثر مما يُظهر. كيف كان في الصف؟</div>
+ <button class="opt">يعترض: «ليش ندرس هذا؟»</button>
+ <button class="opt">صامت، وفي عينيه كلام</button>
+ <button class="opt">يجادل ويطلب الدليل</button>
+ <button class="opt">حاضر بجسده، غائب بذهنه</button>
+ <button class="opt">لا أتذكر طالبًا كهذا</button>
+ <button class="next hide" data-go="q2">التالي</button>
+</div></div>
+<div id="q2" class="layer hide"><div class="card">
+ 
+ <div class="q">في رأيك، لماذا كان كذلك؟</div>
+ <button class="opt">لم يرَ أحدٌ ما يعرفه</button>
+ <button class="opt">لم يثق أن رأيه سيُحترم</button>
+ <button class="opt">كان الدرس أسهل من مستواه</button>
+ <button class="opt">كان متعبًا، ولم يسأله أحد عن حاله</button>
+ <button class="opt">لا أعرف</button>
+ <button class="next hide" data-go="q3">التالي</button>
+</div></div>
+<div id="q3" class="layer hide"><div class="card">
+ <div class="tag">لك وحدك</div>
+ <div class="q">اكتب اسمه، أو كلمة تذكّرك به.</div>
+ <input class="free" id="fr" placeholder="لن يراها أحد غيرك">
+ <button class="next" data-go="pr">التالي</button>
+</div></div>
+<div id="pr" class="layer hide"><div class="card">
+ <div class="tag">توقّع</div>
+ <div class="q">كم من زملائك تتوقع أنهم تذكّروا طالبًا صامتًا مثل طالبك؟</div>
+ <div class="big" id="pv">٣٠٪</div>
+ <input type="range" id="rg" min="0" max="100" value="30">
+ <button class="next" data-go="four">ثبّت توقعي</button>
+</div></div>
+<div id="four" class="layer hide">
+ <div class="row4">
+  <div class="st" data-i="0"><b>فيصل</b><div>«يا أستاذ، وش فايدة هذا؟»</div><div class="u">ولم يقل: «أخاف أن أبدو غبيًا لو حاولت.»</div></div>
+  <div class="st" data-i="1"><b>ماجد</b><div>يرفع يده أولًا في كل سؤال.</div><div class="u">ولم يقل: «إذا أخطأت مرة… سأخسر صورتي.»</div></div>
+  <div class="st" data-i="2"><b>عبدالله</b><div>«طيب، ليش؟ مين قال؟»</div><div class="u">ولم يقل: «أريدك أن تحاورني، لا أن تُسكتني.»</div></div>
+  <div class="st" data-i="3"><b>تركي</b><div>«متى يرن الجرس؟»</div><div class="u">ولم يقل: «نمت ثلاث ساعات… ولم يسألني أحد لماذا.»</div></div>
+ </div>
+ <div class="card hide" id="fourq" style="margin-top:12px;max-width:640px"><div class="q" style="margin:0;text-align:center">أيّهم يشبه الطالب الذي تذكّرته؟</div></div>
+ <button class="next hide" id="fourn" data-go="dec">التالي</button>
+</div>
+<div id="decS" class="layer hide"><div class="card" style="max-width:560px;text-align:center">
+ <div class="story">
+  <div class="ln" data-t="0.2">الحصة الثالثة…</div>
+  <div class="ln" data-t="2.36">ارتفعت يدٌ في آخر الصف:</div>
+  <div class="ln" data-t="4.77" style="color:#ffe2ad">«يا أستاذ… وش فايدة هذا؟ ما بنحتاجه.»</div>
+  <div class="ln" data-t="10.98" style="font-size:.85em;color:#d8cfb8">ضحك بعضهم… ونظر أحدهم إلى الأرض.</div>
+  <div class="ln" id="decQ" data-t="15.1" style="color:#ffd89a;margin-top:8px;font-size:1.1em">ماذا تفعل في الثواني الثلاث القادمة؟</div>
+ </div></div>
+</div>
+<div id="dec" class="layer hide"><div class="card">
+ <div class="q" style="text-align:center;color:#ffd89a">ماذا تفعل في الثواني الثلاث القادمة؟</div>
+ <button class="opt">أقول: «سؤال ممتاز… أنت وش تتوقع فايدته؟»</button>
+ <button class="opt">أقول: «تعال نجربه على شيء تحبه أنت.»</button>
+ <button class="opt">أقول: «نتكلم بعد الحصة.»</button>
+ <button class="opt">ألتفت للصف: «مين عنده جواب لفيصل؟»</button>
+ <button class="opt">أطلب منه يشرح الجزء الجاي معي.</button>
+ <button class="next hide" data-go="fz">ثبّت قراري</button>
+</div></div>
+<div id="fz" class="layer hide"><div class="card" style="text-align:center">
+ <div class="tag">سعود — الخامس — قال في نفسه تلك الليلة:</div>
+ <div class="story" id="th"></div>
+ <button class="next hide" id="fzn" data-go="res">التالي</button>
+</div></div>
+<div id="res" class="layer hide"><div class="card">
+ <div class="tag" id="rtag">قرارات زملائك</div>
+ <div class="q" style="font-size:17px">ماذا اختار زملاؤك في الثواني الثلاث؟</div>
+ <div id="bars"></div>
+ <button class="next hide" id="resn" data-go="wl">التالي</button>
+</div></div>
+<div id="br" class="layer hide"><div class="card" style="text-align:center;max-width:460px"><div class="story" id="brt"></div></div></div>
+<div id="rv" class="layer hide"><div class="card" style="text-align:center">
+ <div class="story"><span class="ln" data-t="0.2">بقي كرسيٌّ أخير…</span> <span class="ln" data-t="2.15">في آخر القاعة.</span><br><span class="ln" data-t="3.75">لم ينتبه له أحدٌ طوال العام.</span><br><b id="mirror" style="color:#ffd89a;font-size:1.2em;opacity:0;transition:opacity .4s">هذا الكرسي… كان يومًا لك.</b></div>
+ <div id="pred" class="q" style="margin-top:14px;opacity:0;transition:1.5s"></div>
+ <div id="mine" class="story" style="margin-top:6px;opacity:0;transition:1.5s;color:#ffe2ad"></div>
+ <button class="next hide" id="rvn" data-go="gl">التالي</button>
+</div></div>
+<div id="gl" class="layer hide"><div class="card" style="text-align:center">
+ <div class="story" style="font-size:clamp(22px,5.5vw,30px)"><span class="ln" data-t="0.2">الطالب الذي لا نراه…</span><br><span class="ln" data-t="2.2">لا يحتاج أن نعلّمه أكثر.</span><br><b class="ln" data-t="4.6" style="color:#ffd89a">يحتاج أن نراه.</b></div>
+ <button class="next hide" id="gln" data-go="wl">التالي</button>
+</div></div>
+<div class="wall" id="wall"></div>
+<div id="wl" class="layer hide"><div class="card">
+ <div class="q"><span class="ln" data-t="0.05">ماذا يحتاج طالبك منك؟</span> <span class="ln" data-t="2.55" style="color:#ffd89a;transition:opacity .15s">اكتبها بكلمة واحدة.</span></div>
+ <input class="free" id="ww" placeholder="كلمة…">
+ <button class="next" id="wwb">أطلقها في السماء</button>
+</div></div>
+<div id="lt" class="layer hide"><div class="card"><div class="letter" id="ltx"></div>
+ <div class="small">صيغت هذه الرسالة من اختياراتك… لعلّها تصلك يومًا من طالبٍ حقيقي.</div>
+ <button class="next" data-go="cl">التالي</button></div></div>
+<div id="cl" class="layer hide" style="text-align:center">
+ <h1 class="ln" data-t="0">مرايا</h1><div class="sub ln" data-t="2.8" style="margin-top:10px">في كل صفٍّ طالبٌ ينتظر أن يُرى</div>
+ <div class="q ln" data-t="7.8" style="margin-top:26px;color:#ffd89a;text-shadow:0 0 12px #000">كيف أرى كل طالب في صفي؟</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let cur=null;
+// one voice at a time; resolves when finished
+function say(id){return new Promise(res=>{
+  if(cur){cur.pause();cur.onended=null;}
+  const a=$(id),m=$('mu'); cur=a; a.muted=false; m.volume=.14; a.currentTime=0;
+  a.onended=()=>{m.volume=.32;cur=null;res();};
+  const start=()=>a.play().catch(()=>setTimeout(()=>a.play().catch(res),400));
+  if(a.readyState>=3) start(); else a.addEventListener('canplaythrough',start,{once:true});
+});}
+// background: crossfade between two layers, never through black
+let front='bgA';
+function BG(src){
+  const nxt=front==='bgA'?'bgB':'bgA', f=$(front), n=$(nxt);
+  if(!src){f.style.opacity=0;n.style.opacity=0;return;}
+  const i=new Image(); i.onload=()=>{$('dimc').style.opacity=0;n.src=src;n.style.zIndex=3;f.style.zIndex=2;n.style.opacity=1;front=nxt;setTimeout(()=>{if(front!==f.id)f.style.opacity=0;},2300);}; i.src=src;
+}
+['four_0','four_1','four_2','four_3','four_4','four_ak','fifth4','fifth','reveal','all'].forEach(n=>{const i=new Image();i.src=n+'.jpg';});
+async function sayS(id,box){const ls=[...$(box).querySelectorAll('.ln')];ls.forEach(l=>l.classList.remove('on'));const a=$(id);const t=setInterval(()=>ls.forEach(l=>{if(!a.paused&&a.currentTime>=+l.dataset.t)l.classList.add('on');}),40);await say(id);clearInterval(t);ls.forEach(l=>l.classList.add('on'));}
+const open_=id=>$(id).classList.remove('hide'), close_=id=>$(id).classList.add('hide');
+const lock=el=>el.classList.add('wait'), unlock=el=>el.classList.remove('wait');
+async function go(from,to){document.querySelectorAll('.layer').forEach(l=>l.classList.add('hide'));await sleep(700);await (S[to]||(async()=>open_(to)))();}
+document.querySelectorAll('.next[data-go]').forEach(b=>b.onclick=()=>{if(b.classList.contains('gated'))return; go(b.closest('.layer').id,b.dataset.go);});
+// option selection inside a card
+document.querySelectorAll('.card').forEach(c=>{const o=c.querySelectorAll('.opt'),nx=c.querySelector('.next');
+  o.forEach((b,i)=>b.onclick=()=>{o.forEach(x=>x.classList.remove('sel'));b.classList.add('sel');c.dataset.pick=i;nx&&nx.classList.remove('hide');});});
+$('rg').oninput=e=>$('pv').textContent=ar(e.target.value)+'٪';
+
+(function(){let d=null;try{if(location.search.includes('reset=1'))localStorage.removeItem('maraya_done');d=JSON.parse(localStorage.getItem('maraya_done')||'null');}catch(e){}
+  if(d){close_('start'); BG('all.jpg'); $('ltx').innerHTML=d.l; open_('lt'); const nb=$('lt').querySelector('.next'); nb.textContent='الختام'; nb.onclick=()=>{close_('lt'); open_('cl'); document.querySelectorAll('#cl .ln').forEach(l=>l.classList.add('on')); if(d.w) setTimeout(()=>addW(d.w,true),800);};}})();
+$('go').onclick=async()=>{
+  close_('start'); document.querySelectorAll('audio').forEach(a=>{if(a.id!=='mu'){a.muted=true;a.play().then(()=>{if(cur!==a){a.pause();a.currentTime=0;}a.muted=false;}).catch(()=>{a.muted=false;});}}); const op=$('op'),mu=$('mu'); op.play(); mu.volume=0; mu.play();
+  for(let v=0;v<=.32;v+=.02){mu.volume=v;await sleep(100);}
+  await sleep(2500); say('intro');
+  op.onended=async()=>{BG('four_0.jpg');op.style.opacity=0;
+    step(1,'تذكّر'); await sleep(1500); await say('v1'); await sleep(800); open_('q1');};
+};
+let DEC=0;
+const OPENED=new WeakMap, GT=new WeakMap;
+function gate(b){const lay=b.closest('.layer'); const card=b.closest('.card')||lay; const n=(card.innerText||'').replace(/\s+/g,' ').length;
+  const total=Math.min(14000,Math.max(1800,n*45)); const left=Math.max(900,total-(Date.now()-(OPENED.get(lay)||Date.now())));
+  b.classList.remove('run'); b.classList.add('gated'); b.style.setProperty('--gt',left+'ms'); void b.offsetWidth; b.classList.add('run');
+  clearTimeout(GT.get(b)); GT.set(b,setTimeout(()=>b.classList.remove('gated','run'),left));}
+new MutationObserver(ms=>ms.forEach(m=>{const t=m.target;
+  if(t.classList.contains('layer')){ if(!t.classList.contains('hide')&&m.oldValue&&m.oldValue.includes('hide')){OPENED.set(t,Date.now()); t.querySelectorAll('.next:not(.hide),#wwb').forEach(gate);} }
+  else if((t.classList.contains('next')||t.id==='wwb')&&!t.classList.contains('hide')&&m.oldValue&&m.oldValue.includes('hide')) gate(t);
+})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+function step(n,t){const e=$('step');if(!n){e.style.opacity=0;return;}e.firstElementChild.textContent=t;e.style.opacity=1;}
+const S={
+ async four(){
+  step(2,'الأربعة'); BG('four_0.jpg'); const cards=[...document.querySelectorAll('.st')]; const q=$('fourq'), n=$('fourn');
+  cards.forEach(c=>{c.onclick=null;c.classList.remove('on','pick')}); q.classList.add('hide'); n.classList.add('hide');
+  await sleep(1500); await say('v2'); await sleep(800); open_('four');
+  for(let i=0;i<4;i++){BG('four_'+(i+1)+'.jpg'); await sleep(1500); cards[i].classList.add('on'); await sleep(8000);}
+  q.classList.remove('hide');
+  cards.forEach(c=>c.onclick=()=>{cards.forEach(x=>x.classList.remove('pick'));c.classList.add('pick');n.classList.remove('hide');});
+ },
+ async dec(){
+  step(0); BG('four_ak.jpg'); await sleep(2500);
+  open_('decS'); await sayS('v3','decS'); $('decQ').style.textShadow='0 0 18px rgba(242,180,90,.9)'; await sleep(4000);
+  close_('decS'); await sleep(900);
+  const c=$('dec').querySelector('.card'); c.querySelectorAll('.opt').forEach(o=>{lock(o);o.classList.remove('sel')}); c.querySelector('.next').classList.add('hide');
+  open_('dec'); await sleep(500);
+  for(const o of c.querySelectorAll('.opt')){unlock(o);await sleep(400);}
+ },
+ async res(){ // reached via button from dec: first the silent chair (step 4), then colleagues come from fz button
+  
+  step(7,'زملاؤك'); $('resn').classList.add('hide');
+  const L=['سؤال ممتاز','نجربه','بعد الحصة','مين عنده جواب','يشرح معي'],v=[31,22,9,24,14];
+  $('bars').innerHTML=L.map(l=>`<div class="bar"><span>${ar(0)}٪</span><i style="width:0"></i>${l}</div>`).join('');
+  $('rtag').textContent='يجمع قرارات زملائك…'; open_('res'); await sleep(2500); $('rtag').textContent='قرارات زملائك';
+  document.querySelectorAll('.bar').forEach((b,i)=>{b.querySelector('i').style.width=v[i]*2+'%';b.querySelector('span').textContent=ar(v[i])+'٪';});
+  await sleep(3000); $('resn').classList.remove('hide');
+ },
+ async fz(){
+  DEC=+($('dec').querySelector('.card').dataset.pick||0); step(0);
+  const T=['«الأستاذ احترم سؤال فيصل… يمكن أسأل أنا بكرة.»','«طلع للدرس فايدة فعلًا… ما كنت أتوقع.»','«حتى الأستاذ ما ردّ عليه… أحسن لي أسكت.»','«كان عندي جواب… بس ما رفعت يدي.»','«لو كنت أنا اللي واقف هناك… كانوا سمعوني؟»'];
+  // 1) the fifth: lit beside the four
+  BG('fifth4.jpg'); await sleep(2600);
+  $('brt').innerHTML='<span class="ln" data-t="0.18">وبجوار الأربعة…</span> <span class="ln" data-t="2.27">كان يجلس خامس.</span><br><span class="ln" data-t="4.52" style="font-size:.9em;color:#d8cfb8">لم يسأل…</span> <span class="ln" data-t="5.86" style="font-size:.9em;color:#d8cfb8">ولم يعترض.</span><br><b class="ln" data-t="7.26" style="color:#ffd89a">لكنه سمع كل شيء.</b>';
+  open_('br'); await sleep(500); await sayS('n1','br'); await sleep(3000); close_('br'); await sleep(1200);
+  // 2) what he said to himself
+  BG('fifth.jpg'); await sleep(2200);
+  $('th').innerHTML=T[DEC]; open_('fz'); await sleep(7000); close_('fz'); await sleep(1200);
+  // 3) he changed
+  $('brt').innerHTML='<span class="ln" data-t="0.18">لم يكلّمه أحد…</span><br><b class="ln" data-t="1.9" style="color:#ffd89a;font-size:1.25em">لكنه تغيّر.</b>';
+  open_('br'); await sleep(500); await sayS('n2','br'); await sleep(3500); close_('br'); await sleep(1200);
+  return S.rv();
+ },
+ async rv(){
+  step(0); ['pred','mine'].forEach(i=>$(i).style.opacity=0); $('rvn').classList.add('hide'); $('mirror').style.opacity=0;
+  BG('four_0.jpg'); await sleep(3500);           // everything goes dark
+  BG('reveal.jpg'); await sleep(2800);            // the last chair lights alone
+  open_('rv'); await sleep(400); await sayS('n3','rv');
+  await sleep(900); { const a=$('n4'); const t=setInterval(()=>{if(!a.paused&&a.currentTime>=0.25){$('mirror').style.opacity=1;clearInterval(t);}},60); await say('n4'); clearInterval(t); $('mirror').style.opacity=1; }
+  await sleep(6000);                              // silence
+  $('pred').innerHTML=`توقعتَ ${ar($('rg').value)}٪… والحقيقة: <b style="color:#ffd89a">${ar(41)}٪</b> من زملائك تذكّروا طالبًا صامتًا.`; $('pred').style.opacity=1;
+  await sleep(3500); const f=$('fr').value.trim(); if(f){$('mine').textContent='وأنت تذكّرت: «'+f+'»';$('mine').style.opacity=1;await sleep(3000);}
+  $('rvn').classList.remove('hide');
+ },
+ async gl(){
+  step(0); $('gln').classList.add('hide'); await sleep(2500);
+  open_('gl'); await sayS('n5','gl'); await sleep(2500); $('gln').classList.remove('hide');
+ },
+ async wl(){
+  step(3,'كلمتك'); BG('four_0.jpg'); const c=$('wl').querySelector('.card'); lock($('ww')); lock($('wwb')); open_('wl');
+  await sleep(800); await sayS('v7','wl'); unlock($('ww')); unlock($('wwb')); $('ww').focus();
+ },
+ async lt(){
+  $('ltx').innerHTML=letter(+($('q1').querySelector('.card').dataset.pick??1),+($('q2').querySelector('.card').dataset.pick??1),DEC,MYW);
+  const c=$('lt').querySelector('.card'), nb=c.querySelector('.next'); c.style.opacity=0; nb.classList.add('hide');
+  $('wall').querySelectorAll('span').forEach(x=>x.style.opacity=.25);
+  step(0); try{localStorage.setItem('maraya_done',JSON.stringify({w:MYW,l:$('ltx').innerHTML}));}catch(e){} open_('lt'); await say('v8'); c.style.transition='opacity 2s'; c.style.opacity=1; await sleep(20000); nb.classList.remove('hide');
+ },
+ async cl(){ step(0); BG('all.jpg'); $('wall').querySelectorAll('span').forEach(x=>x.style.opacity=.35); open_('cl'); await sleep(1500); await sayS('v9','cl'); }
+};
+function skyRect(){const im=$(front),W=innerWidth,H=innerHeight,iw=im.naturalWidth||1280,ih=im.naturalHeight||714;const cover=getComputedStyle(im).objectFit==='cover';const k=cover?Math.max(W/iw,H/ih):Math.min(W/iw,H/ih);const dw=iw*k,dh=ih*k;const ox=(W-dw)/2,oy=cover?(H-dh)/2:(H-dh)*0.72;return {x:ox+dw*.06,y:oy+dh*.09,w:dw*.88,h:dh*.32};}
+let MYW='';
+function letter(a,b,d,w){
+  const A=['وكنتُ ذاك الذي يعترض ويسأل: «ليش ندرس هذا؟»','وكنتُ ذاك الطالب الصامت… وفي عينيّ كلامٌ كثير.','وكنتُ ذاك الذي يجادلك ويطلب الدليل.','وكنتُ حاضرًا بجسدي… وذهني بعيد.','ربما لا تتذكرني… لم أكن ألفت انتباه أحد.'];
+  const B=['لم يكن أحدٌ يرى ما أعرفه.','لم أكن أثق أن رأيي سيُحترم.','كان الدرس أسهل من قدرتي… فكنتُ أنسحب بصمت.','كنتُ متعبًا… ولم يسألني أحدٌ عن حالي.','ولم أكن أعرف أنا نفسي لماذا.'];
+  const D=['لم تُسكته… سألتَه عن رأيه. وعرفتُ يومها أن أسئلتنا مرحَّبٌ بها.','جرّبتَ الدرس على شيءٍ يحبه. وعرفتُ يومها أن لما نتعلمه معنى.','قلتَ: «نتكلم بعد الحصة». ولم أنسَ تلك اللحظة… تعلّمتُ منها أن بعض الأسئلة لا تحتمل الانتظار.','التفتَّ إلى الصف: «مين عنده جواب؟»… فاكتشفتُ أنني لستُ وحدي.','أوقفتَه بجانبك يشرح… وتمنّيتُ يومها أن أقف مكانه.'];
+  const W=w?`كتبتَ يومًا أن طالبك يحتاج «${w}».<br>`+(d===2?'وأظنك اليوم… تعرف كيف تمنحه لطلابك.':'أردتُ أن أقول لك: وجدتُ ذلك عندك.'):'';
+  return 'أستاذي…<br>كنتُ أجلس في آخر الصف، قرب النافذة.<br>'+A[a]+'<br>'+B[b]+'<br>يوم سأل فيصل: «وش فايدة هذا؟»، '+D[d]+'<br>'+W+(W?'<br>':'')+'اليوم صرتُ أبًا، وما زلتُ أتذكّر تلك الثواني الثلاث.<br>'+(d===2?'شكرًا لأنك قررتَ اليوم أن ترى.':'شكرًا لأنك رأيتني.')+'<br><span style="float:left">— طالبٌ من صفك</span><div style="clear:both"></div>';
+}
+function addW(w,mine){const r=skyRect();const e=document.createElement('span');e.className='star'+(mine?' mine':'');e.innerHTML='<b>'+w+'</b><i></i>';e.style.left=(r.x+Math.random()*r.w)+'px';e.style.top=(r.y+Math.random()*r.h)+'px';e.style.fontSize=(mine?34:22+Math.random()*6)+'px';e.style.animationDelay=(Math.random()*3)+'s';$('wall').appendChild(e);requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.opacity=1));setTimeout(()=>e.classList.add('gone'),mine?3200:1600);}
+$('wwb').onclick=async()=>{ if($('wwb').classList.contains('gated'))return;
+  const w=$('ww').value.trim(); if(!w){$('ww').placeholder='اكتب كلمة واحدة أولًا…';$('ww').focus();return;}
+  MYW=w; close_('wl'); await sleep(600); addW(w,true); await sleep(6500);
+  for(const x of ['الأمان','أن تراني','الحب','أن تؤمن بقدراتي','الاستقلالية','أن تثق بي','فرصة ثانية','أن تسمعني للنهاية','الاحترام','أن تصدّق أنني أستطيع','الصبر','مكانًا في الصف']){addW(x);await sleep(1300);}
+  await sleep(2500); await S.lt();
+};
+
+</script></body></html>
