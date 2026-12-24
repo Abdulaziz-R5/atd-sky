@@ -56,8 +56,8 @@ input[type=range]{width:100%;accent-color:#f2b45a;margin:18px 0 6px}
 <div id="dimc" style="position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 58%,rgba(0,0,0,.6) 66%,rgba(0,0,0,.7) 100%);opacity:0;transition:opacity 2s"></div>
 <img id="bgA" class="bgi"><img id="bgB" class="bgi">
 <audio id="mu" src="music2.mp3" preload="auto" loop></audio>
-<audio id="v2" data-late="1" preload="none" src="v2b.mp3" preload="auto"></audio><audio id="v3" data-late="1" preload="none" src="v3e.mp3" preload="auto"></audio><audio id="v7" data-late="1" preload="none" src="v7c.mp3" preload="auto"></audio><audio id="v8" data-late="1" preload="none" src="v8b.mp3" preload="auto"></audio><audio id="v9" data-late="1" preload="none" src="v9.mp3" preload="auto"></audio>
-<audio id="n1" data-late="1" preload="none" src="n1.mp3" preload="auto"></audio><audio id="n2" data-late="1" preload="none" src="n2.mp3" preload="auto"></audio><audio id="n3" data-late="1" preload="none" src="n3.mp3" preload="auto"></audio><audio id="n4" data-late="1" preload="none" src="n4.mp3" preload="auto"></audio><audio id="n5" data-late="1" preload="none" src="n5.mp3" preload="auto"></audio>
+<audio id="v2" data-late="1" preload="metadata" src="v2b.mp3" preload="auto"></audio><audio id="v3" data-late="1" preload="metadata" src="v3e.mp3" preload="auto"></audio><audio id="v7" data-late="1" preload="metadata" src="v7c.mp3" preload="auto"></audio><audio id="v8" data-late="1" preload="metadata" src="v8b.mp3" preload="auto"></audio><audio id="v9" data-late="1" preload="metadata" src="v9.mp3" preload="auto"></audio>
+<audio id="n1" data-late="1" preload="metadata" src="n1.mp3" preload="auto"></audio><audio id="n2" data-late="1" preload="metadata" src="n2.mp3" preload="auto"></audio><audio id="n3" data-late="1" preload="metadata" src="n3.mp3" preload="auto"></audio><audio id="n4" data-late="1" preload="metadata" src="n4.mp3" preload="auto"></audio><audio id="n5" data-late="1" preload="metadata" src="n5.mp3" preload="auto"></audio>
 <audio id="intro" src="intro.mp3" preload="auto"></audio>
 <audio id="v1" src="v1e.mp3" preload="auto"></audio>
 
@@ -184,11 +184,16 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let cur=null;
 // one voice at a time; resolves when finished
 function say(id){return new Promise(res=>{
-  if(cur){cur.pause();cur.onended=null;}
-  const a=$(id),m=$('mu'); cur=a; a.muted=false; m.volume=.14; a.currentTime=0;
-  a.onended=()=>{m.volume=.32;cur=null;res();};
-  const start=()=>a.play().catch(()=>setTimeout(()=>a.play().catch(res),400));
-  if(a.readyState>=3) start(); else a.addEventListener('canplaythrough',start,{once:true});
+  if(cur&&cur.id!==id){cur.pause();cur.onended=null;}
+  const a=$(id),m=$('mu'); cur=a; a.muted=false; m.volume=.14; try{a.currentTime=0;}catch(e){}
+  let done=false; const fin=()=>{if(done)return;done=true;clearInterval(w);m.volume=.32;if(cur===a)cur=null;res();};
+  a.onended=fin; a.onerror=fin;
+  const go=()=>{const p=a.play(); if(p&&p.catch)p.catch(()=>setTimeout(()=>{const q=a.play(); q&&q.catch&&q.catch(()=>{});},350));};
+  go();
+  let last=-1,still=0; const w=setInterval(()=>{ // never hang: retry if stuck, give up after 10 s without progress
+    if(a.ended){fin();return;}
+    if(a.currentTime===last){still++; if(still%6===0)go(); if(still>=50)fin();} else {still=0;last=a.currentTime;}
+  },200);
 });}
 // background: crossfade between two layers, never through black
 let front='bgA';
@@ -220,7 +225,7 @@ $('rg').oninput=e=>$('pv').textContent=ar(e.target.value)+'٪';
 $('go').onclick=async()=>{ if($('go').disabled) return;
   close_('start'); document.querySelectorAll('audio').forEach(a=>{if(a.id!=='mu'){a.muted=true;a.play().then(()=>{if(cur!==a){a.pause();a.currentTime=0;}a.muted=false;}).catch(()=>{a.muted=false;});}}); const op=$('op'),mu=$('mu'); op.play(); mu.volume=0; mu.play();
   for(let v=0;v<=.32;v+=.02){mu.volume=v;await sleep(100);}
-  { const t=setInterval(()=>{ if(op.currentTime>=2.5){clearInterval(t); say('intro'); setTimeout(()=>document.querySelectorAll('audio[data-late]').forEach(a=>{a.preload='auto';a.load();}),4000);} },100); }
+  { const t=setInterval(()=>{ if(op.currentTime>=2.5){clearInterval(t); say('intro'); } },100); }
   op.onended=async()=>{BG('four_0.jpg');op.style.opacity=0;
     step(1,'تذكّر'); await sleep(1500); await say('v1'); await sleep(800); open_('q1');};
 };
