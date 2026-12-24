@@ -64,7 +64,7 @@ input[type=range]{width:100%;accent-color:#f2b45a;margin:18px 0 6px}
 <audio id="v2" data-late="1" preload="metadata" src="v2b.mp3" preload="auto"></audio><audio id="v3" data-late="1" preload="metadata" src="v3e.mp3" preload="auto"></audio><audio id="v7" data-late="1" preload="metadata" src="v7c.mp3" preload="auto"></audio><audio id="v8" data-late="1" preload="metadata" src="v8b.mp3" preload="auto"></audio><audio id="v9" data-late="1" preload="metadata" src="v9.mp3" preload="auto"></audio>
 <audio id="n1" data-late="1" preload="metadata" src="n1.mp3" preload="auto"></audio><audio id="n2" data-late="1" preload="metadata" src="n2.mp3" preload="auto"></audio><audio id="n3" data-late="1" preload="metadata" src="n3.mp3" preload="auto"></audio><audio id="n4" data-late="1" preload="metadata" src="n4.mp3" preload="auto"></audio><audio id="n5" data-late="1" preload="metadata" src="n5.mp3" preload="auto"></audio>
 <audio id="vp" playsinline preload="auto"></audio>
-<audio id="intro" src="intro.mp3" preload="auto"></audio>
+<audio id="intro" src="intro2.mp3" preload="auto"></audio>
 <audio id="v1" src="v1e.mp3" preload="auto"></audio>
 
 <div id="step" style="position:fixed;top:14px;left:0;right:0;text-align:center;z-index:20;pointer-events:none;opacity:0;transition:opacity .8s"><span style="background:rgba(8,10,26,.7);border:1px solid rgba(242,180,90,.4);border-radius:20px;padding:5px 16px;font-size:14px;color:#f2b45a"></span></div>
@@ -230,9 +230,9 @@ $('rg').oninput=e=>$('pv').textContent=ar(e.target.value)+'٪';
   const done=()=>{b.disabled=false;b.style.opacity=1;b.textContent=t;};
   Promise.race([Promise.all([ready($('op')),ready($('intro')),ready($('mu')),ready($('v1'))]),sleep(20000)]).then(done);})();
 $('go').onclick=async()=>{ if($('go').disabled) return;
-  close_('start'); { const vp=$('vp'); vp.muted=false; vp.src='silence.mp3'; const pp=vp.play(); pp&&pp.catch&&pp.catch(()=>{}); document.querySelectorAll('audio[data-late]').forEach(a=>{a.preload='auto';}); } const op=$('op'),mu=$('mu'); op.play(); mu.volume=0; mu.play();
+  close_('start'); say('intro'); document.querySelectorAll('audio[data-late]').forEach(a=>{a.preload='auto';}); const op=$('op'),mu=$('mu'); op.play(); mu.volume=0; mu.play();
   for(let v=0;v<=.32;v+=.02){mu.volume=v;await sleep(100);}
-  { const t=setInterval(()=>{ if(op.currentTime>=2.5){clearInterval(t); say('intro'); } },100); }
+  
   op.onended=async()=>{BG('four_0.jpg');op.style.opacity=0;
     step(1,'تذكّر'); await sleep(1500); await say('v1'); await sleep(800); open_('q1');};
 };
