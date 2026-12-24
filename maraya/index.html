@@ -166,6 +166,18 @@ input[type=range]{width:100%;accent-color:#f2b45a;margin:18px 0 6px}
 </div>
 
 <script>
+(function(){const END=Date.parse('2026-12-25T23:59:59+03:00'), q=location.search;
+  if(Date.now()<=END && !q.includes('closed=1')) return; if(q.includes('k=shr-maraya')) return;
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.querySelectorAll('video,audio').forEach(m=>{m.preload='none';try{m.pause();m.removeAttribute('src');m.load();}catch(e){}});
+    const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center';
+    d.innerHTML='<video id="thx" src="thanks.mp4" playsinline preload="auto" style="width:100%;height:100%;object-fit:contain"></video><button id="thb" style="position:absolute;background:#f2b45a;color:#1a1206;border:0;border-radius:40px;padding:14px 34px;font:600 18px \'IBM Plex Sans Arabic\',sans-serif;cursor:pointer">▶ رسالة شكر</button>';
+    document.body.appendChild(d); const v=d.querySelector('#thx'), b=d.querySelector('#thb');
+    b.onclick=()=>{b.remove(); v.play();}; v.onended=()=>{v.currentTime=13;v.pause();};
+  });
+  window.__CLOSED=true;
+})();
+
 const $=id=>document.getElementById(id);
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -201,7 +213,7 @@ $('rg').oninput=e=>$('pv').textContent=ar(e.target.value)+'٪';
 (function(){const N=[['صوت المطر','إيقاعٌ يطمئن القلب'],['نسيم الفجر','بدايةٌ هادئة لكل يوم'],['ظلّ النخلة','مأوى لمن أتعبه الطريق'],['نجمة الشمال','دليلُ من ضلّ الطريق'],['ضوء القنديل','يكفي ليرى من حوله'],['غيمة الصيف','عطاءٌ يأتي في وقته'],['جذر السدرة','ثباتٌ لا يراه أحد'],['شمس الضحى','دفءٌ بلا ضجيج'],['ندى الصباح','أثرٌ خفيف… لكنه يُحيي'],['رمل العلا','ذاكرةٌ تحفظ كل خطوة'],['صدى الوادي','يُعيد الصوت أجمل'],['قمر الليل','نورٌ في أشد العتمة'],['بئر الماء','عمقٌ يروي من يقترب'],['جبل الطويق','صبرٌ يحمل الكثير'],['زهرة البر','جمالٌ ينبت حيث لا يُتوقع'],['مصباح الدرب','يسبق الخطى بخطوة'],['ريح الشمال','تُجدّد ما ركد'],['نبع الواحة','حياةٌ في قلب الصحراء'],['فجر جديد','وعدٌ بأن الغد أجمل'],['شجرة الغاف','ظلٌّ واسعٌ لا يسأل']];
   let k=null;try{k=localStorage.getItem('maraya_pn');}catch(e){} if(k===null||!N[k]){k=Math.floor(Math.random()*N.length);try{localStorage.setItem('maraya_pn',k);}catch(e){}}
   $('pn').textContent=N[k][0]; $('pd').textContent=N[k][1];})();
-(function(){const b=$('go'),t=b.textContent; b.textContent='جارٍ التحضير…';
+(function(){if(window.__CLOSED)return;const b=$('go'),t=b.textContent; b.textContent='جارٍ التحضير…';
   const ready=el=>new Promise(r=>{if(el.readyState>=4)return r(); el.addEventListener('canplaythrough',r,{once:true}); el.load&&el.preload!=='auto'&&el.load();});
   const done=()=>{b.disabled=false;b.style.opacity=1;b.textContent=t;};
   Promise.race([Promise.all([ready($('op')),ready($('intro')),ready($('mu')),ready($('v1'))]),sleep(20000)]).then(done);})();
