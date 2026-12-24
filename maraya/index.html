@@ -173,7 +173,8 @@ input[type=range]{width:100%;accent-color:#f2b45a;margin:18px 0 6px}
 
 <script>
 (function(){const END=Date.parse('2026-12-26T23:59:59+03:00'), q=location.search;
-  if(Date.now()<=END && !q.includes('closed=1')) return; if(q.includes('k=shr-maraya')) return;
+  let done=false; try{done=!!localStorage.getItem('maraya_done');}catch(e){} if(q.includes('reset=1')) done=false;
+  if(Date.now()<=END && !q.includes('closed=1') && !done) return; if(q.includes('k=shr-maraya')) return;
   document.addEventListener('DOMContentLoaded',()=>{
     document.querySelectorAll('video,audio').forEach(m=>{m.preload='none';try{m.pause();m.removeAttribute('src');m.load();}catch(e){}});
     const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center';
