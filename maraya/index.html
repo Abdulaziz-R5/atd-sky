@@ -56,8 +56,8 @@ input[type=range]{width:100%;accent-color:#f2b45a;margin:18px 0 6px}
 <div id="dimc" style="position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 58%,rgba(0,0,0,.6) 66%,rgba(0,0,0,.7) 100%);opacity:0;transition:opacity 2s"></div>
 <img id="bgA" class="bgi"><img id="bgB" class="bgi">
 <audio id="mu" src="music2.mp3" preload="auto" loop></audio>
-<audio id="v2" src="v2b.mp3" preload="auto"></audio><audio id="v3" src="v3e.mp3" preload="auto"></audio><audio id="v7" src="v7c.mp3" preload="auto"></audio><audio id="v8" src="v8b.mp3" preload="auto"></audio><audio id="v9" src="v9.mp3" preload="auto"></audio>
-<audio id="n1" src="n1.mp3" preload="auto"></audio><audio id="n2" src="n2.mp3" preload="auto"></audio><audio id="n3" src="n3.mp3" preload="auto"></audio><audio id="n4" src="n4.mp3" preload="auto"></audio><audio id="n5" src="n5.mp3" preload="auto"></audio>
+<audio id="v2" data-late="1" preload="none" src="v2b.mp3" preload="auto"></audio><audio id="v3" data-late="1" preload="none" src="v3e.mp3" preload="auto"></audio><audio id="v7" data-late="1" preload="none" src="v7c.mp3" preload="auto"></audio><audio id="v8" data-late="1" preload="none" src="v8b.mp3" preload="auto"></audio><audio id="v9" data-late="1" preload="none" src="v9.mp3" preload="auto"></audio>
+<audio id="n1" data-late="1" preload="none" src="n1.mp3" preload="auto"></audio><audio id="n2" data-late="1" preload="none" src="n2.mp3" preload="auto"></audio><audio id="n3" data-late="1" preload="none" src="n3.mp3" preload="auto"></audio><audio id="n4" data-late="1" preload="none" src="n4.mp3" preload="auto"></audio><audio id="n5" data-late="1" preload="none" src="n5.mp3" preload="auto"></audio>
 <audio id="intro" src="intro.mp3" preload="auto"></audio>
 <audio id="v1" src="v1e.mp3" preload="auto"></audio>
 
@@ -65,7 +65,7 @@ input[type=range]{width:100%;accent-color:#f2b45a;margin:18px 0 6px}
 <div id="start" class="layer">
  <h1>مرايا</h1><div class="sub">نرى أنفسنا من الداخل</div>
  <div class="name">اسمك المستعار اليوم<b id="pn">صوت المطر</b><span id="pd">إيقاعٌ يطمئن القلب</span></div>
- <button class="btn" id="go">ضع السماعة… ثم ابدأ</button>
+ <button class="btn" id="go" disabled style="opacity:.55">ضع السماعة… ثم ابدأ</button>
 </div>
 
 <div id="q1" class="layer hide"><div class="card">
@@ -201,10 +201,14 @@ $('rg').oninput=e=>$('pv').textContent=ar(e.target.value)+'٪';
 (function(){const N=[['صوت المطر','إيقاعٌ يطمئن القلب'],['نسيم الفجر','بدايةٌ هادئة لكل يوم'],['ظلّ النخلة','مأوى لمن أتعبه الطريق'],['نجمة الشمال','دليلُ من ضلّ الطريق'],['ضوء القنديل','يكفي ليرى من حوله'],['غيمة الصيف','عطاءٌ يأتي في وقته'],['جذر السدرة','ثباتٌ لا يراه أحد'],['شمس الضحى','دفءٌ بلا ضجيج'],['ندى الصباح','أثرٌ خفيف… لكنه يُحيي'],['رمل العلا','ذاكرةٌ تحفظ كل خطوة'],['صدى الوادي','يُعيد الصوت أجمل'],['قمر الليل','نورٌ في أشد العتمة'],['بئر الماء','عمقٌ يروي من يقترب'],['جبل الطويق','صبرٌ يحمل الكثير'],['زهرة البر','جمالٌ ينبت حيث لا يُتوقع'],['مصباح الدرب','يسبق الخطى بخطوة'],['ريح الشمال','تُجدّد ما ركد'],['نبع الواحة','حياةٌ في قلب الصحراء'],['فجر جديد','وعدٌ بأن الغد أجمل'],['شجرة الغاف','ظلٌّ واسعٌ لا يسأل']];
   let k=null;try{k=localStorage.getItem('maraya_pn');}catch(e){} if(k===null||!N[k]){k=Math.floor(Math.random()*N.length);try{localStorage.setItem('maraya_pn',k);}catch(e){}}
   $('pn').textContent=N[k][0]; $('pd').textContent=N[k][1];})();
-$('go').onclick=async()=>{
+(function(){const b=$('go'),t=b.textContent; b.textContent='جارٍ التحضير…';
+  const ready=el=>new Promise(r=>{if(el.readyState>=4)return r(); el.addEventListener('canplaythrough',r,{once:true}); el.load&&el.preload!=='auto'&&el.load();});
+  const done=()=>{b.disabled=false;b.style.opacity=1;b.textContent=t;};
+  Promise.race([Promise.all([ready($('op')),ready($('intro')),ready($('mu')),ready($('v1'))]),sleep(20000)]).then(done);})();
+$('go').onclick=async()=>{ if($('go').disabled) return;
   close_('start'); document.querySelectorAll('audio').forEach(a=>{if(a.id!=='mu'){a.muted=true;a.play().then(()=>{if(cur!==a){a.pause();a.currentTime=0;}a.muted=false;}).catch(()=>{a.muted=false;});}}); const op=$('op'),mu=$('mu'); op.play(); mu.volume=0; mu.play();
   for(let v=0;v<=.32;v+=.02){mu.volume=v;await sleep(100);}
-  await sleep(2500); say('intro');
+  { const t=setInterval(()=>{ if(op.currentTime>=2.5){clearInterval(t); say('intro'); setTimeout(()=>document.querySelectorAll('audio[data-late]').forEach(a=>{a.preload='auto';a.load();}),4000);} },100); }
   op.onended=async()=>{BG('four_0.jpg');op.style.opacity=0;
     step(1,'تذكّر'); await sleep(1500); await say('v1'); await sleep(800); open_('q1');};
 };
