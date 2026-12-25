@@ -230,16 +230,16 @@ $('rg').oninput=e=>$('pv').textContent=ar(e.target.value)+'٪';
   const done=()=>{b.disabled=false;b.style.opacity=1;b.textContent=t;};
   Promise.race([Promise.all([ready($('op')),ready($('intro')),ready($('mu')),ready($('v1'))]),sleep(20000)]).then(done);})();
 $('go').onclick=async()=>{ if($('go').disabled) return;
-  close_('start'); say('intro'); document.querySelectorAll('audio[data-late]').forEach(a=>{a.preload='auto';}); const op=$('op'),mu=$('mu'); op.play(); mu.volume=0; mu.play();
+  close_('start'); say('intro').then(()=>setTimeout(()=>{const o=$('op'); if(!o.ended&&!o.__done&&o.onended){o.pause(); o.onended();}},2500)); document.querySelectorAll('audio[data-late]').forEach(a=>{a.preload='auto';}); const op=$('op'),mu=$('mu'); op.play(); mu.volume=0; mu.play();
   for(let v=0;v<=.32;v+=.02){mu.volume=v;await sleep(100);}
   
-  op.onended=async()=>{BG('four_0.jpg');op.style.opacity=0;
-    step(1,'تذكّر'); await sleep(1500); await say('v1'); await sleep(800); open_('q1');};
+  op.onended=async()=>{if(op.__done)return;op.__done=1;BG('four_0.jpg');op.style.opacity=0;
+    step(1,'تذكّر'); await sleep(1000); await say('v1'); await sleep(500); open_('q1');};
 };
 let DEC=0;
 const OPENED=new WeakMap, GT=new WeakMap;
 function gate(b){const lay=b.closest('.layer'); const card=b.closest('.card')||lay; const n=(card.innerText||'').replace(/\s+/g,' ').length;
-  const total=Math.min(14000,Math.max(1800,n*45)); const left=Math.max(900,total-(Date.now()-(OPENED.get(lay)||Date.now())));
+  const total=Math.min(14000,Math.max(1800,n*35)); const left=Math.max(900,total-(Date.now()-(OPENED.get(lay)||Date.now())));
   b.classList.remove('run'); b.classList.add('gated'); b.style.setProperty('--gt',left+'ms'); void b.offsetWidth; b.classList.add('run');
   clearTimeout(GT.get(b)); GT.set(b,setTimeout(()=>b.classList.remove('gated','run'),left));}
 new MutationObserver(ms=>ms.forEach(m=>{const t=m.target;
@@ -251,14 +251,14 @@ const S={
  async four(){
   step(2,'الأربعة'); BG('four_0.jpg'); const cards=[...document.querySelectorAll('.st')]; const q=$('fourq'), n=$('fourn');
   cards.forEach(c=>{c.onclick=null;c.classList.remove('on','pick')}); q.classList.add('hide'); n.classList.add('hide');
-  await sleep(1500); await say('v2'); await sleep(800); open_('four');
-  for(let i=0;i<4;i++){BG('four_'+(i+1)+'.jpg'); await sleep(1500); cards[i].classList.add('on'); await sleep(8000);}
+  await sleep(1000); await say('v2'); await sleep(500); open_('four');
+  for(let i=0;i<4;i++){BG('four_'+(i+1)+'.jpg'); await sleep(1100); cards[i].classList.add('on'); await sleep(5500);}
   q.classList.remove('hide');
   cards.forEach(c=>c.onclick=()=>{cards.forEach(x=>x.classList.remove('pick'));c.classList.add('pick');n.classList.remove('hide');});
  },
  async dec(){
-  step(0); BG('four_ak.jpg'); await sleep(2500);
-  open_('decS'); await sayS('v3','decS'); $('decQ').style.textShadow='0 0 18px rgba(242,180,90,.9)'; await sleep(4000);
+  step(0); BG('four_ak.jpg'); await sleep(1500);
+  open_('decS'); await sayS('v3','decS'); $('decQ').style.textShadow='0 0 18px rgba(242,180,90,.9)'; await sleep(2500);
   close_('decS'); await sleep(900);
   const c=$('dec').querySelector('.card'); c.querySelectorAll('.opt').forEach(o=>{lock(o);o.classList.remove('sel')}); c.querySelector('.next').classList.add('hide');
   open_('dec'); await sleep(500);
@@ -277,31 +277,31 @@ const S={
   DEC=+($('dec').querySelector('.card').dataset.pick||0); step(0);
   const T=['«الأستاذ احترم سؤال فيصل… يمكن أسأل أنا بكرة.»','«طلع للدرس فايدة فعلًا… ما كنت أتوقع.»','«حتى الأستاذ ما ردّ عليه… أحسن لي أسكت.»','«كان عندي جواب… بس ما رفعت يدي.»','«لو كنت أنا اللي واقف هناك… كانوا سمعوني؟»'];
   // 1) the fifth: lit beside the four
-  BG('fifth4.jpg'); await sleep(2600);
+  BG('fifth4.jpg'); await sleep(1800);
   $('brt').innerHTML='<span class="ln" data-t="0.18">وبجوار الأربعة…</span> <span class="ln" data-t="2.27">كان يجلس خامس.</span><br><span class="ln" data-t="4.52" style="font-size:.9em;color:#d8cfb8">لم يسأل…</span> <span class="ln" data-t="5.86" style="font-size:.9em;color:#d8cfb8">ولم يعترض.</span><br><b class="ln" data-t="7.26" style="color:#ffd89a">لكنه سمع كل شيء.</b>';
-  open_('br'); await sleep(500); await sayS('n1','br'); await sleep(3000); close_('br'); await sleep(1200);
+  open_('br'); await sleep(500); await sayS('n1','br'); await sleep(2000); close_('br'); await sleep(900);
   // 2) what he said to himself
-  BG('fifth.jpg'); await sleep(2200);
-  $('th').innerHTML=T[DEC]; open_('fz'); await sleep(7000); close_('fz'); await sleep(1200);
+  BG('fifth.jpg'); await sleep(1600);
+  $('th').innerHTML=T[DEC]; open_('fz'); await sleep(5500); close_('fz'); await sleep(900);
   // 3) he changed
   $('brt').innerHTML='<span class="ln" data-t="0.18">لم يكلّمه أحد…</span><br><b class="ln" data-t="1.9" style="color:#ffd89a;font-size:1.25em">لكنه تغيّر.</b>';
-  open_('br'); await sleep(500); await sayS('n2','br'); await sleep(3500); close_('br'); await sleep(1200);
+  open_('br'); await sleep(500); await sayS('n2','br'); await sleep(2500); close_('br'); await sleep(900);
   return S.rv();
  },
  async rv(){
   step(0); ['pred','mine'].forEach(i=>$(i).style.opacity=0); $('rvn').classList.add('hide'); $('mirror').style.opacity=0;
-  BG('four_0.jpg'); await sleep(3500);           // everything goes dark
-  BG('reveal.jpg'); await sleep(2800);            // the last chair lights alone
+  BG('four_0.jpg'); await sleep(2400);           // everything goes dark
+  BG('reveal.jpg'); await sleep(2200);            // the last chair lights alone
   open_('rv'); await sleep(400); await sayS('n3','rv');
   await sleep(900); { const a=$('vp'); const t=setInterval(()=>{if(!a.paused&&a.currentTime>=0.25){$('mirror').style.opacity=1;clearInterval(t);}},60); await say('n4'); clearInterval(t); $('mirror').style.opacity=1; }
-  await sleep(6000);                              // silence
+  await sleep(4000);                              // silence
   $('pred').innerHTML=`توقعتَ ${ar($('rg').value)}٪… والحقيقة: <b style="color:#ffd89a">${ar(41)}٪</b> من زملائك تذكّروا طالبًا صامتًا.`; $('pred').style.opacity=1;
-  await sleep(3500); const f=$('fr').value.trim(); if(f){$('mine').textContent='وأنت تذكّرت: «'+f+'»';$('mine').style.opacity=1;await sleep(3000);}
+  await sleep(2500); const f=$('fr').value.trim(); if(f){$('mine').textContent='وأنت تذكّرت: «'+f+'»';$('mine').style.opacity=1;await sleep(2000);}
   $('rvn').classList.remove('hide');
  },
  async gl(){
-  step(0); $('gln').classList.add('hide'); await sleep(2500);
-  open_('gl'); await sayS('n5','gl'); await sleep(2500); $('gln').classList.remove('hide');
+  step(0); $('gln').classList.add('hide'); await sleep(1200);
+  open_('gl'); await sayS('n5','gl'); await sleep(1500); $('gln').classList.remove('hide');
  },
  async wl(){
   step(3,'كلمتك'); BG('four_0.jpg'); const c=$('wl').querySelector('.card'); lock($('ww')); lock($('wwb')); open_('wl');
@@ -311,7 +311,7 @@ const S={
   $('ltx').innerHTML=letter(+($('q1').querySelector('.card').dataset.pick??1),+($('q2').querySelector('.card').dataset.pick??1),DEC,MYW);
   const c=$('lt').querySelector('.card'), nb=c.querySelector('.next'); c.style.opacity=0; nb.classList.add('hide');
   $('wall').querySelectorAll('span').forEach(x=>x.style.opacity=.25);
-  step(0); try{if(false)localStorage.setItem('maraya_done',JSON.stringify({w:MYW,l:$('ltx').innerHTML}));}catch(e){} open_('lt'); await say('v8'); c.style.transition='opacity 2s'; c.style.opacity=1; await sleep(20000); nb.classList.remove('hide');
+  step(0); try{if(false)localStorage.setItem('maraya_done',JSON.stringify({w:MYW,l:$('ltx').innerHTML}));}catch(e){} open_('lt'); await say('v8'); c.style.transition='opacity 2s'; c.style.opacity=1; await sleep(12000); nb.classList.remove('hide');
  },
  async cl(){ step(0); BG('all.jpg'); $('wall').querySelectorAll('span').forEach(x=>x.style.opacity=.35); open_('cl'); await sleep(1500); await sayS('v9','cl'); }
 };
@@ -327,9 +327,9 @@ function letter(a,b,d,w){
 function addW(w,mine){const r=skyRect();const e=document.createElement('span');e.className='star'+(mine?' mine':'');e.innerHTML='<b>'+w+'</b><i></i>';e.style.left=(r.x+Math.random()*r.w)+'px';e.style.top=(r.y+Math.random()*r.h)+'px';e.style.fontSize=(mine?34:22+Math.random()*6)+'px';e.style.animationDelay=(Math.random()*3)+'s';$('wall').appendChild(e);requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.opacity=1));setTimeout(()=>e.classList.add('gone'),mine?3200:1600);}
 $('wwb').onclick=async()=>{ if($('wwb').classList.contains('gated'))return;
   const w=$('ww').value.trim(); if(!w){$('ww').placeholder='اكتب كلمة واحدة أولًا…';$('ww').focus();return;}
-  MYW=w; close_('wl'); await sleep(600); addW(w,true); await sleep(6500);
-  for(const x of ['الأمان','أن تراني','الحب','أن تؤمن بقدراتي','الاستقلالية','أن تثق بي','فرصة ثانية','أن تسمعني للنهاية','الاحترام','أن تصدّق أنني أستطيع','الصبر','مكانًا في الصف']){addW(x);await sleep(1300);}
-  await sleep(2500); await S.lt();
+  MYW=w; close_('wl'); await sleep(600); addW(w,true); await sleep(4500);
+  for(const x of ['الأمان','أن تراني','الحب','أن تؤمن بقدراتي','الاستقلالية','أن تثق بي','فرصة ثانية','أن تسمعني للنهاية','الاحترام','أن تصدّق أنني أستطيع','الصبر','مكانًا في الصف']){addW(x);await sleep(800);}
+  await sleep(1500); await S.lt();
 };
 
 </script></body></html>
