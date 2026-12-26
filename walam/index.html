@@ -66,7 +66,7 @@ textarea{width:100%;margin-top:8px;min-height:92px;resize:none;background:rgba(2
     document.querySelectorAll('video,audio').forEach(m=>{try{m.pause();m.removeAttribute('src');m.load();}catch(e){}});
     const d=document.createElement('div'); d.id='closed';
     d.style.cssText="position:fixed;inset:0;z-index:1000;background:#07080f;color:#ffd89a;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:26px/2 'Amiri',serif";
-    d.innerHTML='<div>انتهى هذا المساء.<br>شكرًا لأنك كنت فيه.</div>';
+    d.innerHTML='<div>انتهى هذا المساء…<br>وبقي الشكر.<br><br>شكرًا لأنك منحتنا من وقتك وقلبك.<br>وشكرًا عن كل طالبٍ لم يخبرك.<br><br>عبدالعزيز ناصر الشهراني</div>';
     document.body.replaceChildren(d);
   });
 })();
