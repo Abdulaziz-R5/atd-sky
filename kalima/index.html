@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الكلمة الغائبة</title>
+<meta name="description" content="لحظة هادئة لك وحدك، بعد «مرايا».">
+<meta property="og:title" content="الكلمة الغائبة"><meta property="og:description" content="لحظة هادئة لك وحدك، بعد «مرايا».">
+<meta property="og:type" content="website"><meta property="og:url" content="https://abdulaziz-r5.github.io/atd-sky/kalima/"><meta property="og:image" content="https://abdulaziz-r5.github.io/atd-sky/kalima/maraya.jpg">
+<meta name="claude:search" content="نشاط مسائي تكميلي لنشاط مرايا: كلمات متقاطعة عربية هادئة، كل كلمة هدية صغيرة يتذكرها طالب من معلمه، وبعدها سؤال تأمل، ثم كلمة أخيرة مخفية. لا يجمع بيانات. Arabic reflective crossword for teachers.">
+<link href="fonts.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#ffd89a;--amber:#f2b45a;--ink:#2a1804;--glass:rgba(9,12,28,.74)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;background:#050507;color:#fff;font:17px/1.6 'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#clip{position:fixed;left:0;right:0;top:0;overflow:hidden;background:#050507}
+#hall{position:absolute}
+#hall>img,.chair{position:absolute;opacity:0;transition:opacity 1.6s ease}
+#hall>img{inset:0;width:100%;height:100%}
+#hall>img.on,.chair.on{opacity:1}
+.chair{background-image:url(lit.jpg);-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent);mask-image:radial-gradient(closest-side,#000 62%,transparent)}
+.chair.dim{opacity:.3}.chair.flash{animation:fl 1.7s ease}@keyframes fl{30%{filter:brightness(1.65)}}
+#sky{position:fixed;display:flex;gap:18px;transition:opacity .6s}
+.off{opacity:0!important;pointer-events:none!important;visibility:hidden;transition:opacity .6s,visibility 0s .6s!important}
+#gridBox{display:flex;align-items:center;justify-content:center;flex:none}
+#grid{display:grid;gap:3px}
+.c{position:relative;display:grid;place-items:center;background:rgba(16,22,48,.72);border:1px solid rgba(255,224,170,.42);border-radius:5px;font:700 calc(var(--s)*.64)/1 Amiri,serif;color:#fff;padding:0 0 calc(var(--s)*.1);transition:background .7s,color .7s,opacity 1s,box-shadow .7s,border-color .3s}
+.c.cur{background:rgba(74,88,150,.88);border-color:#fff}
+.c.next{box-shadow:0 0 0 2px var(--amber)}
+.c.done{background:linear-gradient(#ffe9bd,#f0be6c);color:var(--ink);border-color:#ffe9bd;box-shadow:0 0 14px rgba(242,180,90,.4)}
+.c.bad{animation:sh .4s}@keyframes sh{25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+.c.star::after{content:'';position:absolute;inset-inline-start:3px;top:3px;width:calc(var(--s)*.2);aspect-ratio:1;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw 2.6s ease-in-out infinite}
+.c.done.star::after{background:#a65a00}
+@keyframes tw{50%{opacity:.35}}
+#grid.fade .c:not(.star){opacity:.13}#grid.fade .star{box-shadow:0 0 22px 4px rgba(255,214,140,.8)}
+#panel{flex:1;display:flex;flex-direction:column;justify-content:center;background:var(--glass);border:1px solid rgba(242,180,90,.35);border-radius:16px;padding:16px 18px;text-align:center}
+#meta{color:var(--amber);font-size:14px;margin-bottom:4px}
+#clue{font:700 clamp(21px,3.9vh,36px)/1.6 Amiri,serif}
+#ask{color:var(--gold);margin-top:2px}
+#tip{color:#d9d3ea;font-size:15px;min-height:1.6em}
+#slots,#tray,#choices{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.t{min-width:44px;height:46px;padding:0 4px 5px;border:1px solid rgba(255,224,170,.55);border-radius:10px;background:rgba(255,236,200,.13);font:700 25px/1 Amiri,serif;transition:.2s}
+.t:hover{background:rgba(255,236,200,.28)}.t:disabled{opacity:.18;cursor:default}
+.s{width:42px;height:48px;border-bottom:3px solid var(--amber);display:grid;place-items:center;font:700 29px/1 Amiri,serif;color:var(--gold)}
+#tools{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.g{background:none;border:0;color:#e8e2f3;min-height:44px;padding:0 14px;font-size:15px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(255,255,255,.35)}
+.b{background:var(--amber);color:#1a1206;border:0;border-radius:40px;min-height:50px;padding:10px 32px;font-weight:600;margin-top:16px}
+.ch{background:rgba(255,236,200,.1);border:1px solid rgba(255,224,170,.5);border-radius:30px;min-height:44px;padding:2px 17px 6px;font:700 20px/1.3 Amiri,serif}.ch:hover{background:rgba(242,180,90,.35)}
+#say{position:fixed;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 clamp(23px,4.2vh,40px)/1.7 Amiri,serif;padding:0 20px;text-shadow:0 0 14px #000,0 0 30px #000;z-index:5;transition:opacity .6s}
+#say span{opacity:0;transition:opacity .5s}#say span.on{opacity:1}#say .au{color:var(--gold)}#say .xl{font-size:2em;line-height:1.4;text-shadow:0 0 34px rgba(242,180,90,.9),0 0 10px #000}
+#start,#end{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(rgba(0,0,0,.45),rgba(0,0,0,.72));transition:opacity .8s}
+h1{font:700 clamp(50px,10vw,104px)/1.3 Amiri,serif;text-shadow:0 0 30px #000}
+#open{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:4;background:#000;transition:opacity 2s}
+.card{margin-top:22px;background:rgba(8,10,26,.74);border:1px solid rgba(242,180,90,.5);border-radius:16px;padding:12px 24px;font-size:15px;line-height:1.7}.card b{display:block;font:700 28px/1.5 Amiri,serif;color:var(--gold)}
+#start .pr{font-size:15px;color:#e9e6f2;margin-top:18px;max-width:27em}
+#mir{font:700 clamp(21px,3.9vh,34px)/1.6 Amiri,serif;margin-top:8px}
+#choices.two .ch{font:600 16px/1.4 'IBM Plex Sans Arabic',sans-serif;padding:9px 20px;min-height:48px}
+#start p{color:#f3dfb4;font-size:clamp(17px,2.4vw,23px);max-width:30em;text-shadow:0 0 10px #000}
+#fin{position:fixed;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#fin p{font:700 clamp(20px,3.6vh,32px)/1.6 Amiri,serif;color:var(--gold);text-shadow:0 0 12px #000;margin-top:14px}
+#fs{font-size:14px;color:#e4dff0;max-width:26em;margin-top:6px;text-shadow:0 0 8px #000}
+#fg{display:grid;gap:4px}#fg .c{animation:pop .7s both}@keyframes pop{from{opacity:0;transform:scale(.3)}}
+.fly{position:fixed;z-index:8;display:grid;place-items:center;font:700 30px/1 Amiri,serif;color:var(--gold);text-shadow:0 0 16px var(--amber),0 0 4px #fff;transition:transform 1.5s cubic-bezier(.5,0,.2,1),opacity .4s 1.3s;pointer-events:none}
+#mute{position:fixed;top:8px;left:8px;z-index:12;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(8,10,26,.7);display:grid;place-items:center}
+#mute svg{width:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mute.m .w{display:none}#mute:not(.m) .x{display:none}
+.side{color:var(--amber)}
+@media (max-width:640px){#panel{padding:6px 8px;border-radius:14px}.t{min-width:38px;width:38px;height:44px;padding:0 0 5px}#tray{gap:4px!important}#meta{margin:0}.s{width:38px;height:42px}#tip{font-size:14px;line-height:1.45}#clue{font-size:21px;line-height:1.5}#slots,#tray,#choices{margin-top:7px;gap:5px}#tools{margin-top:3px}.b{margin-top:10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+@media (min-width:860px) and (min-height:560px) and (min-aspect-ratio:13/10){#fp br{display:none}#fs{max-width:none;position:fixed;bottom:12px;left:0;right:0}#again{position:fixed;bottom:48px;left:50%;transform:translateX(-50%)}}
+/* بروز الحروف */
+.c{font-size:calc(var(--s)*.72);border-radius:8px;border:1px solid rgba(255,228,180,.6);background:linear-gradient(160deg,rgba(44,56,108,.9),rgba(14,19,44,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 8px rgba(0,0,0,.6)}
+.c.cur{background:linear-gradient(160deg,#6f80cc,#3f4c92);border-color:#fff}
+.c.next{box-shadow:0 0 0 3px var(--amber),0 0 18px rgba(242,180,90,.7)}
+.c.done{background:linear-gradient(160deg,#fff4d8,#ffd996 45%,#e9ad52);border-color:#fff1cf;box-shadow:inset 0 2px 0 #fffaf0,inset 0 -3px 0 rgba(150,86,10,.45),0 4px 10px rgba(0,0,0,.6),0 0 20px rgba(255,200,110,.5)}
+#grid:not(.fade) .c.star::after{display:none}
+.t{background:linear-gradient(160deg,rgba(255,240,210,.3),rgba(255,226,170,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 7px rgba(0,0,0,.5);font-size:28px}
+#clue .side{font-size:2.3em!important;line-height:1.25!important;text-shadow:0 0 26px rgba(242,180,90,.6);color:var(--gold)}
+.chair.dim{opacity:.42}
+#fp em{display:block;font-style:normal;color:#fff;font-size:1.2em;margin-top:.35em;opacity:0;transition:opacity 2.4s 1s;text-shadow:0 0 26px rgba(255,216,154,.95),0 0 8px #000}.back #fp em{opacity:1}#fs,#again{transition:opacity 1.2s}.hush #fs,.hush #again{opacity:0;pointer-events:none}
+#mir:empty,#tip:empty{display:none}#mir+#ask{margin-top:8px}
+</style></head><body>
+<div id="clip"><div id="hall"><img src="dark.jpg" class="on" alt="قاعة تدريب ليلية تطل على سماء مليئة بالنجوم"><div id="chairs"></div><img id="iLast" src="last.jpg" alt=""><img id="iLit" src="lit.jpg" alt=""></div></div>
+<div id="sky" class="off"><div id="gridBox"><div id="grid"></div></div>
+<div id="panel"><div id="meta"></div><div id="clue" aria-live="polite"></div><div id="mir"></div><div id="ask"></div><div id="tip" aria-live="polite"></div><div id="slots"></div><div id="tray"></div><div id="choices"></div>
+<div id="tools"><button class="g" id="hint">تلميح</button><button class="g" id="back">امسح حرفًا</button><button class="g" id="skip">كلمة أخرى</button></div></div></div>
+<div id="say" class="off" aria-live="polite"></div>
+<div id="fin" class="off"><div id="fg"></div><p id="fp"></p><small id="fs">هذا وعدك أنت، ولم يُحفظ في أي مكان. صوّر الشاشة إن أردت أن تتذكره.</small><button class="b" id="again">أعد التجربة</button></div>
+<video id="open" src="maraya.mp4" poster="maraya.jpg" playsinline muted preload="auto"></video>
+<div id="start"><h1>الكلمة الغائبة</h1><p>بدأنا «مرايا» معًا في القاعة…<br>وهذه لحظتك أنت.</p>
+<div class="card">اسمك المستعار الليلة<b id="alias"></b></div>
+<button class="b" id="go">ضع السماعة… ثم ابدأ</button>
+<p class="pr">لا يجمع هذا النشاط أي بيانات أو معلومات. إجاباتك تبقى على جهازك، ولا يراها أحد غيرك.<br>لا وقت محدد: توقّف متى شئت، وأكمل لاحقًا من الجهاز نفسه.</p></div>
+<button id="mute" aria-label="كتم الصوت أو تشغيله"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+<audio id="mu" src="music.mp3" loop preload="auto"></audio>
+<script>
+{
+const $=i=>document.getElementById(i), ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const HIDDEN='أراك';
+// حكاية واحدة متصلة يرويها طالب كبر، وكل موقف يبدأ من حيث انتهى سابقه. w: الهدية، s: ما يتذكره، q: سؤاله، h: التلميح، m: سؤال التأمل، g: العهد
+const W=[
+{w:'اسمي',r:0,c:1,d:'a',s:'«في أول يوم، كان الصف مزدحمًا بالوجوه. ثم ناديتَني به… فلم أعد وجهًا بين الوجوه.»',q:'بماذا ناديتَني؟',h:'أقرب كلمةٍ إلى قلبي.',m:'أيُّ اسمٍ في صفّك… يضيء وجه صاحبه حين تناديه به؟',g:'في حصتي القادمة…<br>سأناديه باسمه… وأبتسم.'},
+{w:'أمان',r:3,c:0,d:'a',s:'«ومنذ ذلك اليوم… صرتُ أخطئ أمامك، ولا أرتجف.»',q:'ماذا وجدتُ عندك؟',h:'يسكن القلب حين يغادره الخوف.',m:'ومع مَن شعرتَ أنت… أن خطأك لا يُنقص من قدرك؟',g:'في حصتي القادمة…<br>سأقول لمن أخطأ: شكرًا لأنك حاولت.'},
+{w:'صبر',r:0,c:6,d:'d',s:'«فلما تعثّرتُ في الجواب، لم تُكمله عني. انتظرتَ… حتى وجدتُ صوتي.»',q:'ماذا أهديتَني في تلك الثواني؟',h:'يصفونه بالجميل.',m:'ما أجمل جوابٍ سمعتَه… لأنك انتظرتَ قليلًا؟',g:'في حصتي القادمة…<br>سأنتظر ثلاث ثوانٍ بعد السؤال.'},
+{w:'مكان',r:0,c:3,d:'d',s:'«ولما وجدتُ صوتي… أفسحتَ له بين أصوات زملائي. فلم أعد ضيفًا على الصف.»',q:'ما الذي صار لي بينهم؟',h:'يُفسَح لمن نحب.',m:'مَن الذي أزهر… حين أفسحتَ له قليلًا؟',g:'في حصتي القادمة…<br>سأُفسح لصوتٍ هادئ.'},
+{w:'اقترب',r:2,c:3,d:'a',s:'«وفي يومٍ ثقيل، غاب صوتي وجلستُ بعيدًا. فتركتَ السبورة، ومشيتَ… وشرحتَ من جواري دقيقةً واحدة.»',q:'ماذا فعل معلّمي يومها؟',h:'بضع خطوات… لا أكثر.',m:'لو شرحتَ دقيقةً من آخر الصف… مَن سيرفع رأسه أولًا؟',g:'في حصتي القادمة…<br>سأشرح دقيقةً من آخر الصف.'},
+{w:'فرصة',r:6,c:4,d:'a',s:'«ثم جاء يومٌ أخطأتُ فيه حقًّا. فطويتَ الصفحة، وقلتَ: نبدأ من جديد.»',q:'ماذا منحتَني يومها؟',h:'أجمل ما فيها… أن تكون ثانية.',m:'صفحةٌ طويتَها لأحدهم يومًا… ماذا كتب بعدها؟',g:'في حصتي القادمة…<br>سأبدأ مع أحدهم صفحةً جديدة.'},
+{w:'تقدير',r:2,c:5,d:'d',s:'«وفي تلك الصفحة كتبتُ شيئًا صغيرًا. فرفعتَه أمام الجميع… كأنه شيءٌ كبير.»',q:'بماذا قابلتَ عملي؟',h:'أن يُعرف للشيء قدره.',m:'أيُّ كلمةٍ طيبة قلتَها ومضيت… ولعلّ صاحبها ما زال يحملها؟',g:'في حصتي القادمة…<br>سأقول لأحدهم ما أعجبني في عمله.'},
+{w:'أثر',r:3,c:0,d:'d',s:'«وانتهى العام، ومضى كلٌّ في طريقه. لكنّ شيئًا منك… ما زال يمشي معي.»',q:'ماذا تركتَ فيّ؟',h:'يبقى بعد أن تمضي الخُطى.',m:'بعد عشرين عامًا… ماذا تحب أن يبقى منك فيهم؟',g:'في حصتي القادمة…<br>سأترك لهم كلمةً يحملونها معهم.'}];
+const ALIAS=['صوت المطر','ندى الصباح','ظلّ النخلة','فجر جديد','جبل طويق','ضوء القنديل','نسيم المساء','غيمة بيضاء','رمل العُلا','نجمة الشمال'];
+const STAR=['3,0','2,6','2,3','1,3'];           // أ ر ا ك
+const CH=[530,776,408,900,285,1030,161,1160];               // مراكز الكراسي في الصورة
+const ROWS=7,COLS=8,cells={},lock={};
+W.forEach((x,i)=>{x.i=i;x.p=[...x.w].map((l,k)=>{const r=x.r+(x.d=='d'?k:0),c=x.c+(x.d=='a'?k:0),K=r+','+c;cells[K]=l;return K})});
+const el={};
+Object.keys(cells).forEach(K=>{const[r,c]=K.split(',').map(Number),e=document.createElement('button');e.className='c'+(STAR.includes(K)?' star':'');e.style.gridArea=(r+1)+'/'+(c+1);
+  e.setAttribute('aria-label','خانة '+ar(r+1)+' في '+ar(c+1));e.onclick=()=>{if(mode!='play')return;const o=W.filter(x=>x.p.includes(K)&&!x.done);if(!o.length)return;const j=o.indexOf(cur);pick(o[(j+1)%o.length])};el[K]=e;$('grid').appendChild(e)});
+$('chairs').innerHTML=CH.map(x=>{const w=136,h=190,l=x-w/2,t=472;return `<div class="chair" style="left:${l/12.8}%;top:${t/7.14}%;width:${w/12.8}%;height:${h/7.14}%;background-size:${128000/w}% ${71400/h}%;background-position:${l/(1280-w)*100}% ${t/(714-h)*100}%"></div>`}).join('');
+const chairs=[...document.querySelectorAll('.chair')];
+
+// ---- التخطيط: السماء على الشاشة العريضة، وتحت الصورة على الجوال
+let R={};
+function fit(){
+  const w=innerWidth,h=innerHeight,H=$('hall').style,wide=w/h>1.3&&h>=560&&w>=860,flat=!wide&&w>h*1.2;let k;
+  if(wide||flat){k=Math.max(w/1280,h/714);const ox=(w-1280*k)/2,oy=(h-714*k)*.5;H.left=ox+'px';H.top=oy+'px';$('clip').style.height='100%';
+    R=wide?{x:Math.max(18,ox+24*k),y:Math.max(12,oy+44*k)}:{x:10,y:8};R.w=w-2*R.x;R.h=wide?oy+446*k-R.y:h-16}
+  else{const vh=Math.min(w*714/1280,h*(h<700?.2:.235));k=w/1280;H.left='0px';H.top=(vh-714*k)*.78+'px';$('clip').style.height=vh+'px';R={x:w>640?20:8,y:vh+8,w:w-(w>640?40:16),h:h-vh-14}}
+  H.width=1280*k+'px';H.height=714*k+'px';
+  const row=wide||flat,s=Math.floor(row?Math.min((R.w*.5)/COLS-3,R.h/ROWS-3,66):Math.min(R.w/COLS-3,(R.h-(h<700?284:305))/ROWS-3,54));
+  R.s=s;const S=$('sky').style;S.flexDirection=row?'row':'column';S.gap=row?'22px':'8px';
+  document.body.style.setProperty('--s',s+'px');$('grid').style.grid=`repeat(${ROWS},${s}px)/repeat(${COLS},${s}px)`;
+  for(const i of['sky','say','fin']){const e=$(i).style;e.left=R.x+'px';e.top=R.y+'px';e.width=R.w+'px';e.height=R.h+'px'}
+}
+addEventListener('resize',fit);fit();
+
+// ---- الصوت
+let ac,muted=false;const mu=$('mu');mu.volume=.3;
+function bell(f,t=0,g=.09,d=1.6){if(!ac||muted)return;const n=ac.currentTime+t;[[1,1],[2.01,.35],[3.9,.12]].forEach(([m,a])=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f*m;v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(g*a,n+.012);v.gain.exponentialRampToValueAtTime(.0001,n+d/m);o.connect(v).connect(ac.destination);o.start(n);o.stop(n+d)})}
+const SC=[293.7,329.6,370,440,493.9,587.3,659.3,740,880,987.8];
+$('mute').onclick=()=>{muted=!muted;mu.muted=muted;$('mute').classList.toggle('m',muted)};
+
+// ---- انتظار يمكن تجاوزه بلمسة
+let bump=null;const wait=ms=>new Promise(r=>{const t=setTimeout(f,ms);function f(){clearTimeout(t);bump=null;r()}bump=f});
+addEventListener('pointerdown',e=>{if(bump&&!e.target.closest('button'))bump()});
+const show=(i,v)=>$(i).classList.toggle('off',!v);
+async function lines(a){$('say').innerHTML=a.map(x=>`<span class="${x[2]||''}">${x[0]}</span>`).join('');show('say',1);const s=[...$('say').children];for(let i=0;i<a.length;i++){await wait(60);s[i].classList.add('on');await wait(a[i][1])}show('say',0);await wait(500)}
+
+// ---- اللعب
+let hinted=0,mode='start',cur=null,ent=[],busy=false;const ANS={};
+const left=()=>W.filter(x=>!x.done), empties=()=>cur.p.filter(K=>!lock[K]);
+const save=()=>{try{localStorage.setItem('ghaiba5',JSON.stringify({a:ANS,n:ALIAS.indexOf($('alias').textContent)}))}catch(e){}};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function draw(){Object.keys(el).forEach(K=>{const e=el[K];e.classList.toggle('cur',!!cur&&cur.p.includes(K)&&!e.classList.contains('done'));e.classList.remove('next');e.textContent=lock[K]?cells[K]:''});
+  if(cur){const m=empties();m.forEach((K,i)=>{el[K].textContent=ent[i]?ent[i].l:''});if(m[ent.length])el[m[ent.length]].classList.add('next')}}
+function tray(ls,decoy){const bag=[...ls],pool=mix([...'سنرلكمفحدعقه'].filter(x=>!ls.includes(x)&&!(x=='ه'&&cur&&cur.w.includes('ة'))));while(bag.length<ls.length+decoy)bag.push(pool.pop());
+  $('tray').replaceChildren(...mix(bag).map(l=>{const b=document.createElement('button');b.className='t';b.textContent=l;b.onclick=()=>type(b);return b}))}
+function pick(x){cur=x;ent=[];hinted=0;const m=empties();$('meta').textContent=`الهدية ${ar(9-left().length)} من ٨`;$('mir').textContent='';$('choices').replaceChildren();$('clue').textContent=x.s;$('ask').textContent=x.q;$('tip').textContent='';$('slots').innerHTML='';$('tools').style.display='';draw();
+  if(!m.length)return solve();tray(m.map(K=>cells[K]),Math.max(2,8-m.length))}
+function type(b){if(busy||b.disabled)return;const n=mode=='hid'?HIDDEN.length:empties().length;if(ent.length>=n)return;b.disabled=true;ent.push({l:b.textContent,b});bell(SC[2+ent.length],0,.035,.5);
+  mode=='hid'?hslots():draw();if(ent.length==n)setTimeout(check,180)}
+function pop(){if(busy||!ent.length)return;ent.pop().b.disabled=false;mode=='hid'?hslots():draw()}
+function check(){
+  if(mode=='hid')return hcheck();const m=empties();
+  if(ent.length<m.length)return;
+  const bad=m.filter((K,i)=>ent[i].l!=cells[K]);if(!bad.length)return solve();
+  bell(196,0,.05,.6);m.forEach((K,i)=>{if(ent[i].l==cells[K])lock[K]=1});bad.forEach(K=>{const e=el[K];e.classList.remove('bad');void e.offsetWidth;e.classList.add('bad')});
+  const good=m.length-bad.length;ent.forEach((x,i)=>{if(!lock[m[i]])x.b.disabled=false});ent=[];$('tip').textContent=good?'اقتربت. الحروف الصحيحة بقيت في مكانها.':'خذ وقتك… واقرأها مرةً أخرى.';draw()}
+async function solve(){busy=true;const x=cur;x.done=1;x.p.forEach(K=>lock[K]=1);cur=null;draw();
+  x.p.forEach((K,i)=>setTimeout(()=>el[K].classList.add('done'),i*90));bell(SC[4],.1,.07,2);
+  $('meta').textContent='';$('clue').innerHTML=`<b class="side" style="font-size:1.6em;line-height:1.3">${x.w}</b>`;$('ask').textContent=$('tip').textContent='';$('tray').replaceChildren();$('tools').style.display='none';
+  await wait(1300);$('mir').textContent=x.m;await wait(3200);$('ask').textContent='وهذه الهدية… كيف هي معك الآن؟';await wait(500);        // المرآة: سؤال لنفسه، بلا صح ولا خطأ
+  const v=await new Promise(ok=>{$('choices').className='two';$('choices').replaceChildren(...[['حاضرةٌ في صفّي',1],['أحب أن أزيدها',0]].map(([t,k])=>{const b=document.createElement('button');b.className='ch mr';b.textContent=t;b.onclick=()=>ok(k);return b}))});
+  $('ask').textContent='';$('choices').replaceChildren();ANS[x.i]=v;save();const n=Object.keys(ANS).length,c=chairs[n-1];x.ch=c;c.classList.add('on','flash');
+  if(v){bell(SC[n-1]/2,0,.12,3);bell(SC[n-1],.15,.09,2.6);bell(SC[n-1]*1.5,.3,.05,2.4)}else{bell(SC[n-1]/2,0,.12,3);bell(SC[n-1],.15,.09,2.6)}
+  await wait(1700);busy=false;$('mir').textContent='';if(!left().length)return row();pick(x.nextTo())}
+// ---- صفّك كما تراه: الكراسي المضيئة عادات، والخافتة ما يفوته
+let VOW=null;
+async function row(){mode='fin';show('sky',0);await wait(700);const dim=W.filter(x=>!ANS[x.i]);
+  await lines([['هذا صفّك…',2000],['وفي كل كرسيٍّ شيءٌ منك.',3000,'au']]);
+  solo();$('clue').textContent='أيُّ هديةٍ تحب أن تحملها معك إلى حصتك القادمة؟';
+  $('choices').className='';$('choices').replaceChildren(...[...dim,...W.filter(x=>!dim.includes(x))].map(x=>{const b=document.createElement('button');b.className='ch rw';b.textContent=x.w;b.onclick=async()=>{if(VOW)return;VOW=x;b.style.background='rgba(242,180,90,.6)';x.ch.classList.remove('dim');void x.ch.offsetWidth;x.ch.classList.add('flash');bell(SC[0],0,.1,3);bell(SC[4],.2,.09,3);bell(SC[7],.4,.07,3);await wait(500);show('sky',0);await wait(2200);finale()};return b}));show('sky',1)}
+function solo(){$('gridBox').style.display='none';$('panel').style.cssText='max-width:780px;margin:auto;flex:0 1 auto;padding-block:26px;width:100%';['meta','ask','tip','mir'].forEach(i=>$(i).textContent='');['slots','tray'].forEach(i=>$(i).replaceChildren());$('tools').style.display='none'}
+W.forEach(x=>x.nextTo=()=>{return left()[0]});
+$('skip').onclick=()=>{if(busy||mode!='play')return;const l=left(),j=l.indexOf(cur);pick(l[(j+1)%l.length])};
+$('back').onclick=pop;
+$('hint').onclick=()=>{if(busy)return;if(mode=='hid'){$('tip').textContent='تقولها العين… قبل اللسان.';return}
+    if(!hinted++){$('tip').textContent=cur.h;return}
+  const K=empties()[0],m=empties();if(m.length<2){$('tip').textContent='بقي حرف واحد، وأنت أقرب إليه مني.';return}
+  ent.forEach(e=>e.b.disabled=false);ent=[];lock[K]=1;const b=[...$('tray').children].find(b=>!b.disabled&&b.textContent==cells[K]);if(b)b.remove();draw()};
+const same=(a,b)=>{const n=s=>s.replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ه/g,'ة');return n(a)==n(b)||(a=='ي'&&b=='ئ')};
+addEventListener('keydown',e=>{if(!['play','hid'].includes(mode))return;if(e.key=='Backspace'){pop();return}const t=[...$('tray').children].filter(b=>!b.disabled),b=t.find(b=>b.textContent==e.key)||t.find(b=>same(e.key,b.textContent));if(b)type(b)});
+
+// ---- الكشف
+async function finale(){
+  chairs.forEach(c=>c.classList.remove('on','flash','dim'));await wait(1300);$('iLast').classList.add('on');await wait(1500);
+  mu.volume=.18;await lines([['وبقي كرسيٌّ واحد…',2700],['ينتظر كلمةً واحدة.',3400,'au']]);mu.volume=.3;hidden()}
+async function hidden(){mode='hid';busy=true;ent=[];cur=null;$('grid').classList.add('fade');$('gridBox').style.display='';$('panel').style.cssText='';$('choices').replaceChildren();
+  $('meta').textContent='';$('clue').textContent='ثماني هدايا… وكلها كانت تقول له كلمةً واحدة.';$('ask').textContent='حروفها كانت بين يديك طوال الوقت.';$('tip').textContent='';$('tray').replaceChildren();$('tools').style.display='none';hslots();show('sky',1);
+  await wait(2600);tray([...HIDDEN],0);const ts=[...$('tray').children];ts.forEach(b=>b.style.opacity=0);const used=new Set;
+  STAR.forEach((K,i)=>{const a=el[K].getBoundingClientRect(),b=ts.find(b=>b.textContent==cells[K]&&!used.has(b));used.add(b);const z=b.getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.textContent=cells[K];f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;transition-delay:${i*.14}s,${1.3+i*.14}s`;document.body.append(f);
+    void f.offsetWidth;f.style.transform=`translate(${z.left+z.width/2-a.left-a.width/2}px,${z.top+z.height/2-a.top-a.height/2}px)`;f.style.opacity=0;setTimeout(()=>bell(SC[i+2],0,.05,1.4),i*140+1200);setTimeout(()=>{b.style.opacity='';f.remove()},1600+i*140)});
+  await wait(2800);busy=false;$('tools').style.display='';$('skip').style.display='none';}
+function hslots(){$('slots').innerHTML=[...HIDDEN].map((_,i)=>`<div class="s">${ent[i]?ent[i].l:''}</div>`).join('')}
+async function hcheck(){if(ent.map(e=>e.l).join('')!=HIDDEN){bell(196,0,.05,.6);let k=0;while(ent[k].l==HIDDEN[k])k++;ent.splice(k).forEach(e=>e.b.disabled=false);hslots();$('tip').textContent=k?'البداية صحيحة. أكمل منها.':'ابدأ بحرفٍ آخر.';return}
+  busy=true;mode='fin';show('sky',0);[0,2,4].forEach((i,j)=>bell(SC[i]/2,j*.16,.1,4));await wait(900);
+  await lines([['أراك',3200,'au xl'],['لم يكن يحتاج أكثر منها.',3200]]);last(VOW)}
+async function last(x){if(mode=='end')return;mode='end';try{localStorage.removeItem('ghaiba5')}catch(e){}show('sky',0);await wait(700);
+  // تقاطع وعد الغد مع «أراك»
+  let best;[...x.w].forEach((l,i)=>{const j=HIDDEN.indexOf(l);if(j>=0){const s=Math.abs(i-(x.w.length-1)/2)+Math.abs(j-1.5)*.7;if(!best||s<best[0])best=[s,i,j]}});const[,i,j]=best,n=x.w.length,s=Math.min(54,(R.h-(innerWidth>860?205:250))/n-4,R.w/6-5)|0;
+  const g=$('fg');g.style.cssText=`--s:${s}px;grid:repeat(${n},${s}px)/repeat(${HIDDEN.length},${s}px)`;
+  g.innerHTML=[...HIDDEN].map((l,k)=>`<div class="c done" style="grid-area:${i+1}/${k+1};animation-delay:${k*.12}s">${l}</div>`).join('')+[...x.w].map((l,k)=>k==i?'':`<div class="c" style="grid-area:${k+1}/${j+1};animation-delay:${1.3+Math.abs(k-i)*.2}s">${l}</div>`).join('');
+  $('fp').innerHTML=x.g.replace('<br>',' <br>')+'<em>وأنا أيضًا… أراك.</em>';$('fin').classList.add('hush');show('fin',1);[0,2,4,5,7].forEach((q,k)=>bell(SC[q],.2+k*.28,.06,3));
+  // الصفحة الأخيرة هي الذروة: وعده في العتمة، ثم تضيء القاعة ويعود إليه الردّ
+  await wait(7500);$('iLit').classList.add('on');$('fin').classList.add('back');[0,2,4,7].forEach((i,j)=>bell(SC[i]/2,j*.18,.12,5));await wait(4500);$('fin').classList.remove('hush')}
+$('again').onclick=()=>location.reload();
+
+// ---- البداية
+
+let old={};try{old=JSON.parse(localStorage.getItem('ghaiba5')||'{}')||{}}catch(e){}
+const seen=Object.keys(old.a||{}).filter(i=>W[i]);if(seen.length)$('go').textContent='أكمل من حيث توقفت';
+const an=old.n>=0&&ALIAS[old.n]&&seen.length?old.n:Math.random()*ALIAS.length|0;$('alias').textContent=ALIAS[an];
+$('go').onclick=async()=>{try{ac=new(window.AudioContext||webkitAudioContext)()}catch(e){}mu.play().catch(()=>{});
+  const op=$('open');op.play().catch(()=>{});show('start',0);
+  seen.forEach((i,n)=>{const x=W[i];x.done=1;ANS[i]=old.a[i]?1:0;x.ch=chairs[n];x.ch.classList.add('on','lit');x.p.forEach(K=>{lock[K]=1;el[K].classList.add('done')})});
+  await wait(1300);
+  if(!seen.length)await lines([['مساء الخير.',1800],['خذ فنجان قهوتك… فهذا الوقت لك.',2800]]);
+  op.classList.add('off');op.style.visibility='visible';await wait(1900);op.remove();
+  if(!seen.length)await lines([['تخيّل طالبًا مرّ بك يومًا… وكبر.',2900],['ولعلّ هذا ما يتذكره منك.',2900,'au']]);
+  mode='play';if(!left().length)return row();show('sky',1);pick(left()[0])};
+}
+</script></body></html>
