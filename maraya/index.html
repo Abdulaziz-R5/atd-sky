@@ -239,7 +239,7 @@ $('go').onclick=async()=>{ if($('go').disabled) return;
 let DEC=0;
 const OPENED=new WeakMap, GT=new WeakMap;
 function gate(b){const lay=b.closest('.layer'); const card=b.closest('.card')||lay; const n=(card.innerText||'').replace(/\s+/g,' ').length;
-  const total=Math.min(14000,Math.max(1800,n*35)); const left=Math.max(900,total-(Date.now()-(OPENED.get(lay)||Date.now())));
+  const total=Math.min(14000,Math.max(1800,n*45)); const left=Math.max(900,total-(Date.now()-(OPENED.get(lay)||Date.now())));
   b.classList.remove('run'); b.classList.add('gated'); b.style.setProperty('--gt',left+'ms'); void b.offsetWidth; b.classList.add('run');
   clearTimeout(GT.get(b)); GT.set(b,setTimeout(()=>b.classList.remove('gated','run'),left));}
 new MutationObserver(ms=>ms.forEach(m=>{const t=m.target;
@@ -252,13 +252,13 @@ const S={
   step(2,'الأربعة'); BG('four_0.jpg'); const cards=[...document.querySelectorAll('.st')]; const q=$('fourq'), n=$('fourn');
   cards.forEach(c=>{c.onclick=null;c.classList.remove('on','pick')}); q.classList.add('hide'); n.classList.add('hide');
   await sleep(1000); await say('v2'); await sleep(500); open_('four');
-  for(let i=0;i<4;i++){BG('four_'+(i+1)+'.jpg'); await sleep(1100); cards[i].classList.add('on'); await sleep(5500);}
+  for(let i=0;i<4;i++){BG('four_'+(i+1)+'.jpg'); await sleep(1300); cards[i].classList.add('on'); await sleep(7500);}
   q.classList.remove('hide');
   cards.forEach(c=>c.onclick=()=>{cards.forEach(x=>x.classList.remove('pick'));c.classList.add('pick');n.classList.remove('hide');});
  },
  async dec(){
   step(0); BG('four_ak.jpg'); await sleep(1500);
-  open_('decS'); await sayS('v3','decS'); $('decQ').style.textShadow='0 0 18px rgba(242,180,90,.9)'; await sleep(2500);
+  open_('decS'); await sayS('v3','decS'); $('decQ').style.textShadow='0 0 18px rgba(242,180,90,.9)'; await sleep(3500);
   close_('decS'); await sleep(900);
   const c=$('dec').querySelector('.card'); c.querySelectorAll('.opt').forEach(o=>{lock(o);o.classList.remove('sel')}); c.querySelector('.next').classList.add('hide');
   open_('dec'); await sleep(500);
@@ -279,13 +279,13 @@ const S={
   // 1) the fifth: lit beside the four
   BG('fifth4.jpg'); await sleep(1800);
   $('brt').innerHTML='<span class="ln" data-t="0.18">وبجوار الأربعة…</span> <span class="ln" data-t="2.27">كان يجلس خامس.</span><br><span class="ln" data-t="4.52" style="font-size:.9em;color:#d8cfb8">لم يسأل…</span> <span class="ln" data-t="5.86" style="font-size:.9em;color:#d8cfb8">ولم يعترض.</span><br><b class="ln" data-t="7.26" style="color:#ffd89a">لكنه سمع كل شيء.</b>';
-  open_('br'); await sleep(500); await sayS('n1','br'); await sleep(2000); close_('br'); await sleep(900);
+  open_('br'); await sleep(500); await sayS('n1','br'); await sleep(2800); close_('br'); await sleep(900);
   // 2) what he said to himself
   BG('fifth.jpg'); await sleep(1600);
-  $('th').innerHTML=T[DEC]; open_('fz'); await sleep(5500); close_('fz'); await sleep(900);
+  $('th').innerHTML=T[DEC]; open_('fz'); await sleep(7000); close_('fz'); await sleep(900);
   // 3) he changed
   $('brt').innerHTML='<span class="ln" data-t="0.18">لم يكلّمه أحد…</span><br><b class="ln" data-t="1.9" style="color:#ffd89a;font-size:1.25em">لكنه تغيّر.</b>';
-  open_('br'); await sleep(500); await sayS('n2','br'); await sleep(2500); close_('br'); await sleep(900);
+  open_('br'); await sleep(500); await sayS('n2','br'); await sleep(3200); close_('br'); await sleep(900);
   return S.rv();
  },
  async rv(){
@@ -296,7 +296,7 @@ const S={
   await sleep(900); { const a=$('vp'); const t=setInterval(()=>{if(!a.paused&&a.currentTime>=0.25){$('mirror').style.opacity=1;clearInterval(t);}},60); await say('n4'); clearInterval(t); $('mirror').style.opacity=1; }
   await sleep(4000);                              // silence
   $('pred').innerHTML=`توقعتَ ${ar($('rg').value)}٪… والحقيقة: <b style="color:#ffd89a">${ar(41)}٪</b> من زملائك تذكّروا طالبًا صامتًا.`; $('pred').style.opacity=1;
-  await sleep(2500); const f=$('fr').value.trim(); if(f){$('mine').textContent='وأنت تذكّرت: «'+f+'»';$('mine').style.opacity=1;await sleep(2000);}
+  await sleep(3500); const f=$('fr').value.trim(); if(f){$('mine').textContent='وأنت تذكّرت: «'+f+'»';$('mine').style.opacity=1;await sleep(2000);}
   $('rvn').classList.remove('hide');
  },
  async gl(){
