@@ -163,7 +163,7 @@ addEventListener('keydown',e=>{if(busy||e.target.tagName=='TEXTAREA')return;if(e
 async function letter(q){
   const p=$('paper');p.innerHTML='<p>أستاذي…</p>'+q.ws.map(x=>`<p>${x.p.replace('{}','<b>'+x.v+'</b>')}</p>`).join('')+`<p>${q.e}</p><p class="rf">ولم أخبرك.</p><p class="sg">— ${q.n}</p>`;
   const b=document.createElement('button');b.className='b';b.textContent='تابع';b.style.opacity=0;b.disabled=true;p.append(b);p.scrollTop=0;show('letter',1);bell(N[2],0,.07,3);await wait(700);
-  const ps=[...p.querySelectorAll('p')],T=[700,1700,1300,2300,1500,900];for(let i=0;i<ps.length;i++){ps[i].classList.add('on');if(i==4){q.ch.classList.add('on');bell(N[1],0,.11,4);bell(N[3],.2,.08,3.4);bell(N[5],.4,.05,3)}await wait(T[i])}
+  const ps=[...p.querySelectorAll('p')],T=[900,2400,2000,3000,2200,1200];for(let i=0;i<ps.length;i++){ps[i].classList.add('on');if(i==4){q.ch.classList.add('on');bell(N[1],0,.11,4);bell(N[3],.2,.08,3.4);bell(N[5],.4,.05,3)}await wait(T[i])}
   b.disabled=false;b.style.opacity=1;await tap(b);try{localStorage.setItem('walam',L.indexOf(q)+1)}catch(e){}show('letter',0);await wait(800)}
 
 // ---- أين التقت الكلمات؟
@@ -192,7 +192,7 @@ $('go').onclick=async()=>{try{ac=new(window.AudioContext||webkitAudioContext)()}
   for(let i=0;i<from;i++){L[i].ch.classList.add('on');L[i].ws.forEach(x=>x.k.forEach(K=>{lock[K]=1;el[K].classList.add('done')}))}
   await wait(1300);if(!from)await lines([['مساء الخير.',1900],['خذ فنجان قهوتك… فهذا الوقت لك.',2800]]);op.style.opacity=0;await wait(1900);op.remove();
   if(!from)await lines([['تخيّل أربعةً مرّوا بك يومًا… وكبروا.',3000],['كتبوا إليك… ولم يرسلوا.',3000,'au']]);
-  for(let i=from;i<4;i++){const q=L[i];for(const x of q.ws){const s=word(x,i+1);show('sky',1);await s;await wait(1900)}show('sky',0);await wait(700);await letter(q)}
+  for(let i=from;i<4;i++){const q=L[i];for(const x of q.ws){const s=word(x,i+1);show('sky',1);await s;await wait(Math.min(7000,Math.max(3800,$('tx').textContent.length*75)))}show('sky',0);await wait(700);await letter(q)}
   await heart();await last()};
 }
 </script></body></html>
