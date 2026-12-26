@@ -60,7 +60,18 @@ textarea{width:100%;margin-top:8px;min-height:92px;resize:none;background:rgba(2
 #mute{position:fixed;top:8px;left:8px;z-index:12;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(8,10,26,.7);display:grid;place-items:center}#mute svg{width:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mute.m .w{display:none}#mute:not(.m) .y{display:none}
 @media (max-width:640px){#panel{padding:8px 9px}#tx{font-size:20px;line-height:1.65}.t{width:39px;height:46px;font-size:26px}#tray{gap:5px;margin-top:4px}#tools{margin-top:0}#paper{padding:16px 18px 14px}#paper p{font-size:19px;line-height:1.68}#paper .rf{font-size:26px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
-</style></head><body>
+</style><script>
+(function(){if(Date.now()<Date.parse('2027-01-01T23:00:00+03:00'))return;
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.querySelectorAll('video,audio').forEach(m=>{try{m.pause();m.removeAttribute('src');m.load();}catch(e){}});
+    const d=document.createElement('div'); d.id='closed';
+    d.style.cssText="position:fixed;inset:0;z-index:1000;background:#07080f;color:#ffd89a;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:26px/2 'Amiri',serif";
+    d.innerHTML='<div>انتهى هذا المساء.<br>شكرًا لأنك كنت فيه.</div>';
+    document.body.replaceChildren(d);
+  });
+})();
+</script>
+</head><body>
 <div id="clip"><div id="hall"><img src="dark.jpg" class="on" alt="قاعة ليلية تطل على سماء مليئة بالنجوم"><div id="chairs"></div><img id="iLast" src="last.jpg" alt=""><img id="iLit" src="lit.jpg" alt=""></div></div>
 <div id="sky" class="off"><div id="gridBox"><div id="grid" aria-hidden="true"></div></div>
 <div id="panel"><div id="meta"></div><div id="tx" aria-live="polite"></div><div id="tip" aria-live="polite"></div><div id="slots"></div><div id="tray"></div><div id="tools"><button class="g" id="hint">تلميح</button><button class="g" id="back">امسح حرفًا</button></div></div></div>
