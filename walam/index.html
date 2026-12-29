@@ -175,14 +175,14 @@ async function heart(){
   X.forEach((K,i)=>{const a=el[K].getBoundingClientRect(),b=ts.find(b=>b.textContent==cells[K]),z=b.getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.textContent=cells[K];f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;transition-delay:${i*.16}s,${1.3+i*.16}s`;document.body.append(f);void f.offsetWidth;
     f.style.transform=`translate(${z.left+z.width/2-a.left-a.width/2}px,${z.top+z.height/2-a.top-a.height/2}px)`;f.style.opacity=0;setTimeout(()=>{b.style.opacity='';bell(N[2+i],0,.05,1.6);f.remove()},1600+i*160)});
   await wait(2400);$('tools').style.display='';busy=false;await new Promise(r=>solved=r);
-  await wait(500);show('sky',0);[N[1],N[2],N[4],N[6]].forEach((f,j)=>bell(f,j*.14,.11,5));await wait(700);await lines([['قلبك',4600,'au xl']])}
+  await wait(500);show('sky',0);[N[1],N[2],N[4],N[6]].forEach((f,j)=>bell(f,j*.14,.11,5));await wait(700);await lines([['قلبك',3600,'au xl'],['وما يتركه قلبك في طلابك…',3000],['هو أثرك.',4200,'au xl']])}
 
 // ---- الكرسي الأخير، ثم الصفحة الأخيرة
 async function last(){
   $('iLast').classList.add('on');await wait(2200);await lines([['وبقي كرسيٌّ واحد…',2200],['معلّمٌ في يومه الأول.',3000,'au']]);
   $('young').style.justifyContent=R.wide?'center':'flex-start';show('young',1);const t=$('word');t.oninput=()=>$('yes').disabled=!t.value.trim();
   const y=await Promise.race([tap($('yes')).then(()=>1),tap($('no')).then(()=>0)]),m=y?t.value.trim():'';t.blur();show('young',0);await wait(900);fit();
-  $('hw').innerHTML=[...HEART].map(l=>`<div class="c done">${l}</div>`).join('');$('mine').textContent=m?'«'+m+'»':'';$('fin').style.justifyContent=R.wide?'flex-start':'center';$('fin').style.paddingBottom=R.wide?0:'90px';show('fin',1);bell(N[2],0,.09,4);bell(N[4],.3,.07,4);await wait(m?6500:3500);
+  $('hw').innerHTML=[...'أثرك'].map(l=>`<div class="c done">${l}</div>`).join('');$('mine').textContent=m?'«'+m+'»':'';$('fin').style.justifyContent=R.wide?'flex-start':'center';$('fin').style.paddingBottom=R.wide?0:'90px';show('fin',1);bell(N[2],0,.09,4);bell(N[4],.3,.07,4);await wait(m?6500:3500);
   $('iLit').classList.add('on');[N[1],N[2],N[3],N[5]].forEach((f,j)=>bell(f,j*.2,.12,5.5));await wait(1800);
   const a=$('ask').children;a[0].classList.add('on');await wait(3000);a[1].classList.add('on');await wait(3800);a[2].classList.add('on');bell(N[6],.1,.07,5);bell(N[7],.5,.05,5);try{localStorage.removeItem('walam')}catch(e){}await wait(6500);show('end',1)}
 $('again').onclick=()=>location.reload();
