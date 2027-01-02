@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سماء القاعة · جولة التجربة</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--gold:#f0c878;--silver:#cdd7e8;--dim:#8d8a84;--ink:#ece8df}
+html,body{height:100%;background:#000;color:var(--ink);font-family:'IBM Plex Sans Arabic',sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+#bar{flex:none;display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid rgba(240,200,120,.18);background:#05060c}
+#bar .t{font-weight:600;color:var(--gold);white-space:nowrap}
+#steps{display:flex;gap:6px;flex-wrap:wrap}
+#steps span{font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid #2a2a33;color:#5d5a55;transition:.4s}
+#steps span.on{border-color:var(--gold);color:#1a1206;background:var(--gold)}
+#steps span.done{color:var(--gold);border-color:rgba(240,200,120,.4)}
+#hint{flex:none;min-height:64px;padding:12px 24px;font-size:17px;line-height:1.6;text-align:center;background:linear-gradient(#05060c,#000);transition:opacity .5s}
+#hint b{color:var(--gold)}
+#stage{flex:1;min-height:0;display:flex;gap:22px;align-items:center;justify-content:center;padding:10px 22px 18px}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
+.lbl{font-size:13px;color:var(--dim)}
+#projWrap{width:100%;max-width:1100px;aspect-ratio:16/9;max-height:calc(100% - 30px);border:1px solid #1c1c24;border-radius:10px;overflow:hidden;background:#000}
+#phoneCol{height:100%;justify-content:center}
+#phoneWrap{flex:none;width:340px;height:min(680px,calc(100% - 30px));border:10px solid #15151b;border-radius:38px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #2a2a33,0 20px 60px rgba(0,0,0,.6)}
+iframe{width:100%;height:100%;border:0;display:block}
+#projCol{flex:1;max-width:1100px;height:100%;justify-content:center}
+#intro{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at center,#0d0f1f 0%,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center}
+#intro h1{font-size:clamp(38px,7vw,64px);font-weight:600;color:var(--gold)}
+#intro .sub{font-size:20px;color:#c9c3b5}
+#intro ul{list-style:none;padding:0;max-width:620px;font-size:17px;line-height:2;color:#b9b4aa;text-align:right}
+#intro ul li::before{content:'✦ ';color:var(--gold)}
+#intro button{margin-top:10px;font:600 20px 'IBM Plex Sans Arabic';padding:14px 44px;border-radius:40px;border:1px solid var(--gold);background:var(--gold);color:#1a1206;cursor:pointer}
+#intro small{color:#6f6c66;font-size:14px}
+#restart{margin-inline-start:auto;font:13px 'IBM Plex Sans Arabic';background:none;border:1px solid #2a2a33;color:var(--dim);border-radius:20px;padding:4px 14px;cursor:pointer}
+@media (max-width:900px){
+ body{overflow:auto}#stage{flex-direction:column;height:auto}#projCol,#phoneCol{width:100%;height:auto}
+ #projWrap{width:100%}#phoneWrap{height:640px;width:min(340px,92vw)}#steps{display:none}
+}
+</style></head><body>
+<div id="intro">
+ <h1>سماء القاعة</h1>
+ <div class="sub">جولة كاملة في التجربة.. تعمل وحدها</div>
+ <ul>
+  <li>على اليسار <b>شاشة الكون</b> كما تظهر على البروجيكتور في القاعة.</li>
+  <li>على اليمين <b>جوال المعلم</b>. أنت الآن معلم في القاعة: أجب عن الأسئلة بنفسك.</li>
+  <li>معك في القاعة ثمانية معلمين افتراضيين، والمدرب يدير اللحظات تلقائيًا.</li>
+  <li>الشريط في الأعلى يشرح ما يحدث في كل مرحلة. المدة نحو ١٠ دقائق.</li>
+ </ul>
+ <button id="begin">ابدأ الجولة</button>
+ <small>الأفضل على شاشة حاسب، مع السماعة.</small>
+</div>
+
+<div id="bar"><span class="t">جولة سماء القاعة</span><div id="steps"></div><button id="restart">إعادة الجولة</button></div>
+<div id="hint"></div>
+<div id="stage">
+ <div class="col" id="phoneCol"><div class="lbl">جوال المعلم (أنت)</div><div id="phoneWrap"><iframe id="phone" allow="autoplay; fullscreen 'none'"></iframe></div></div>
+ <div class="col" id="projCol"><div class="lbl">شاشة البروجيكتور</div><div id="projWrap"><iframe id="proj" allow="autoplay; fullscreen 'none'"></iframe></div></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const SID = 'TOUR' + Math.random().toString(36).slice(2, 7).toUpperCase();
+const bc = new BroadcastChannel('sky-' + SID);
+const send = (t, d = {}) => bc.postMessage({ t, d });
+
+const STEPS = ['الدخول', 'الافتتاح', 'الرحلة', 'الإطلاق', 'قراءة السماء', 'النهاية'];
+$('#steps').innerHTML = STEPS.map(s => `<span>${s}</span>`).join('');
+function step(i, html) {
+  document.querySelectorAll('#steps span').forEach((e, k) => { e.classList.toggle('on', k === i); e.classList.toggle('done', k < i); });
+  hint(html);
+}
+function hint(html) { const h = $('#hint'); h.style.opacity = 0; setTimeout(() => { h.innerHTML = html; h.style.opacity = 1; }, 350); }
+
+/* ===== المعلمون الافتراضيون ===== */
+const BOTS = ['خالد', 'سارة', 'فهد', 'نورة', 'ماجد', 'هيا', 'سلطان', 'ريم'].map((name, i) => ({
+  pid: 'bot' + i, name, t: Date.now() + i, launched: false,
+  phrase: ['يُشعل الفضول', 'يصنع الأسئلة', 'يبني مع غيره', 'يتعلّم كل يوم', 'يترك أثرًا'][i % 5],
+  color: [4, 2, 3, 1, 0, 3, 2, 4][i], crown: [3, 1, 4, 2, 0, 3, 2, 1][i], flare: [2, 0, 3, 1, 4, 2, 1, 3][i],
+  gap: [0.3, 1.2, 2.1, 0.6, 1.8, 0.2, 1.4, 2.6][i], seed: 9173 * (i + 3)
+}));
+let me = null, meReady = false, started = false;
+const roster = () => send('roster', { list: BOTS.map(b => ({ pid: b.pid, name: b.name })).concat(me ? [{ pid: me.pid, name: me.name }] : []), locked: false, auto: false });
+
+bc.onmessage = e => {
+  const { t, d } = e.data;
+  if (t === 'who') { roster(); }
+  if (t === 'join' && !d.pid.startsWith('bot')) { const first = !me; me = { pid: d.pid, name: d.name }; roster(); if (first) onJoined(); }
+  if (t === 'ready' && me && d.pid === me.pid && !meReady) { meReady = true; onReady(); }
+  if (t === 'glow' && me && d.pid === me.pid) glowed = true;
+};
+
+/* ===== السيناريو ===== */
+let glowed = false;
+async function run() {
+  $('#phone').src = `phone.html?s=${SID}&local=1&tour=1`;
+  $('#proj').src = `projector.html?s=${SID}&local=1&tour=1`;
+  $('#proj').onload = () => { try { const w = $('#proj').contentWindow; w.document.getElementById('start')?.remove(); w.SKY?.sound?.unlock?.(); } catch (e) {} };
+  step(0, 'المعلمون يدخلون القاعة ويمسحون الرمز.. كل اسم يظهر <b>نقطة ضوء خافتة</b> في السديم.<br>اكتب <b>اسمك الأول</b> في الجوال على اليمين.');
+  await sleep(2500); send('phase', { p: 'entry' });
+  for (const b of BOTS) { send('join', { pid: b.pid, name: b.name, t: b.t }); await sleep(1400); }
+  roster();
+}
+async function onJoined() {
+  await sleep(2000);
+  step(1, 'المدرب يفتتح: <b>«كل نجم مرّ بثلاث مراحل حتى وُلد: سحابة تنضغط، ثم قلب يشتعل، ثم ضوء يصل للآخرين. والليلة يولد نجم كل واحد منكم.»</b>');
+  send('phase', { p: 'opening' });
+  await sleep(9000);
+  step(2, 'الرحلة: أجب في الجوال عن <b>تسعة أسئلة</b> في ثلاث مراحل. كل تمريرة تنحت نجمك.<br>وفي ثلاثة أسئلة يظهر <b>مؤشر فضي</b>: أين سيضع طالبك إصبعه؟ ومن الفرق يولد <b>توأمك</b>.');
+  send('phase', { p: 'journey' });
+  botProgress();
+}
+async function botProgress() {
+  for (let i = 1; i <= 12 && !meReady; i++) { BOTS.forEach(b => send('progress', { pid: b.pid, step: 'q', i: Math.min(i, 11), n: 12 })); await sleep(5000); }
+}
+async function onReady() {
+  BOTS.forEach(b => send('progress', { pid: b.pid, step: 'wait', i: 11, n: 12 }));
+  step(3, 'الكل جاهز. المدرب يقول: <b>«ارفعوا رؤوسكم»</b>.. تنطفئ القاعة، وينطلق النجوم <b>واحدًا واحدًا</b> والكل يشاهد.<br>راقب شاشة الكون: شهاب، ثم ولادة، ثم يولد <b>التوأم الفضي</b> ويدور حول نجمه.');
+  await sleep(3000); send('phase', { p: 'blackout' });
+  await sleep(5000);
+  for (let i = 0; i < BOTS.length; i++) {
+    if (i === 3) { hint('دورك الآن: <b>اسحب نجمك للأعلى</b> في الجوال، وشاهده يخرج من يدك ويولد على الشاشة.'); send('call', { pid: me.pid }); await sleep(11000); }
+    const b = BOTS[i]; b.launched = true;
+    const choice = i === 1 || i === 5 ? me.pid : BOTS[(i + 2) % BOTS.length].pid;
+    send('launch', { pid: b.pid, phrase: b.phrase, color: b.color, crown: b.crown, flare: b.flare, seed: b.seed, gap: b.gap, choice, perfect: false });
+    if (i === 1) setTimeout(() => send('msg', { to: me.pid, text: 'ملاحظة صادقة' }), 4000);
+    await sleep(i >= BOTS.length - 3 ? 5500 : 8000);
+  }
+  hint('المس نجمك في الجوال: <b>يتوهج على الشاشة</b> في اللحظة نفسها. والمس توأمك لترى الفجوات الثلاث بينك وبين طالبك.. <b>وحدك ترى ذلك</b>.');
+  await sleep(14000);
+  step(4, 'قراءة السماء: المدرب يقرأ <b>بصيغة «نحن»</b> ويسأل ولا يحكم. الأسماء لا تظهر أبدًا.');
+  send('phase', { p: 'read' });
+  await sleep(2500); send('caption', { text: 'أكبر فجوة بيننا وبين توائمنا: «من يرى أنه يتحدث أكثر؟»' });
+  await sleep(9000); send('caption', { text: 'أكثر ما نحتاجه من زملائنا ولم نطلبه: «ملاحظة صادقة»' });
+  await sleep(9000); send('caption', { text: '' });
+  step(5, 'النهاية: الكاميرا تبتعد حتى يظهر العنقود في <b>السماء الحقيقية فوق القاعة في هذه اللحظة</b>، بأسماء النجوم العربية.');
+  send('phase', { p: 'end' });
+  await sleep(30000);
+  hint('السؤال الأخير يظهر على الجوال: <b>«كيف تقترب من توأمك.. قبل أن نلتقي مرة أخرى؟»</b><br>وتصل كل معلم بطاقته الكونية: نجمه وتوأمه ومدارهما.');
+  send('final');
+  await sleep(20000);
+  hint('انتهت الجولة. في القاعة الحقيقية: ١٥ معلمًا، وشاشة بروجيكتور كاملة، والمدرب يدير اللحظات من جواله. <b>المدة ٢٠–٢٢ دقيقة.</b>');
+}
+$('#begin').onclick = () => { if (started) return; started = true; $('#intro').remove(); run(); };
+$('#restart').onclick = () => location.reload();
+</script>
+</body></html>
